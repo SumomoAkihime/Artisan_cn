@@ -1,10 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Authors></Authors>
+    <Authors>Taurenkey (Puni.sh)&amp;Sumomo</Authors>
     <Company></Company>
-    <Version>4.0.5.23</Version>
-    <Description>A 'simple' crafting plugin.</Description>
+    <Version>4.0.5.24</Version>
+    <Description>一款“简单”的自动制作插件。</Description>
     <Copyright>Taurenkey</Copyright>
   </PropertyGroup>
 
@@ -52,6 +52,7 @@
 	
   <ItemGroup>
     <None Include="..\.editorconfig" Link=".editorconfig" />
+    <None Include="..\LICENCE.md" Link="LICENCE.md" CopyToOutputDirectory="PreserveNewest" />
     <None Update="bcryptprimitives.dll">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

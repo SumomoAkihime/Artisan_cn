@@ -321,13 +321,13 @@ namespace Artisan.CraftingLists
                 if (!PlayerState.Instance()->IsSecretRecipeBookUnlocked(recipe.SecretRecipeBook.RowId))
                 {
                     SeString error = new SeString(
-                        new TextPayload("You haven't unlocked the recipe book "),
+                        new TextPayload("尚未解锁此配方所需的秘籍“"),
                         new ItemPayload(recipe.SecretRecipeBook.Value.Item.RowId),
                         new UIForegroundPayload(1),
                         new TextPayload(recipe.SecretRecipeBook.Value.Name.ToString()),
                         RawPayload.LinkTerminator,
                         UIForegroundPayload.UIForegroundOff,
-                        new TextPayload(" for this recipe. Moving on."));
+                        new TextPayload("”，跳过此配方。"));
 
                     Svc.Chat.Print(new Dalamud.Game.Text.XivChatEntry()
                     {
@@ -352,7 +352,7 @@ namespace Artisan.CraftingLists
                 int numMats = !selectedList.SkipLiteral && Materials.TryGetValue(recipe.ItemResult.RowId, out var listMats) ? listMats : selectedList.ExpandedList.Count(x => LuminaSheets.RecipeSheet[x].ItemResult.RowId == ItemId) * recipe.AmountResult;
                 if (numMats <= CraftingListUI.NumberOfIngredient(recipe.ItemResult.RowId))
                 {
-                    DuoLog.Information($"Skipping {recipe.ItemResult.Value.Name.ToDalamudString()} due to having enough in inventory [Skip Items you already have enough of]");
+                    DuoLog.Information($"背包数量已足够，跳过 {recipe.ItemResult.Value.Name.ToDalamudString()}（已启用“跳过已有足够数量的物品”）");
 
                     var currentRecipe = selectedList.ExpandedList[CurrentIndex];
                     while (currentRecipe == selectedList.ExpandedList[CurrentIndex])
@@ -369,7 +369,7 @@ namespace Artisan.CraftingLists
 
             if (!HasItemsForRecipe(CraftingListUI.CurrentProcessedItem) && (preparing || !isCrafting))
             {
-                DuoLog.Error($"Insufficient materials for {recipe.ItemResult.Value.Name}. Moving on.");
+                DuoLog.Error($"{recipe.ItemResult.Value.Name} 材料不足，跳过此配方。");
                 var currentRecipe = selectedList.ExpandedList[CurrentIndex];
 
                 while (currentRecipe == selectedList.ExpandedList[CurrentIndex])
@@ -402,7 +402,7 @@ namespace Artisan.CraftingLists
 
             if (Svc.Objects.LocalPlayer.Level < recipe.RecipeLevelTable.Value.ClassJobLevel - 5 && Svc.Objects.LocalPlayer.ClassJob.RowId == recipe.CraftType.Value.RowId + 8 && !isCrafting && !preparing)
             {
-                DuoLog.Error($"Insufficient level for {recipe.ItemResult.Value.Name}. Moving on.");
+                DuoLog.Error($"{recipe.ItemResult.Value.Name} 所需等级不足，跳过此配方。");
                 var currentRecipe = selectedList.ExpandedList[CurrentIndex];
 
                 while (currentRecipe == selectedList.ExpandedList[CurrentIndex])
@@ -491,7 +491,7 @@ namespace Artisan.CraftingLists
                         }
                         else
                         {
-                            DuoLog.Error($"For some reason tried to quick synth 0 of {recipe.ItemResult.Value.Name}. Skipping.");
+                            DuoLog.Error($"尝试对 {recipe.ItemResult.Value.Name} 简易制作 0 次，已跳过。");
                             var currentRecipe = selectedList.ExpandedList[CurrentIndex];
                             while (currentRecipe == selectedList.ExpandedList[CurrentIndex])
                             {

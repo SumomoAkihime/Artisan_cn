@@ -80,18 +80,18 @@ public unsafe class Artisan : IDalamudPlugin
 
         Svc.Commands.AddHandler(commandName, new CommandInfo(OnCommand)
         {
-            HelpMessage = "Opens the Artisan menu.\n" +
-            "/artisan lists → Open Lists.\n" +
-            "/artisan lists <ID> → Opens specific list by ID.\n" +
-            "/artisan lists <ID> start → Starts specific list by ID.\n" +
-            "/artisan macros → Open Macros.\n" +
-            "/artisan macros <ID> → Opens specific macro by ID.\n" +
-            "/artisan endurance → Open Endurance.\n" +
-            "/artisan endurance start|stop → Starts or stops endurance mode.\n" +
-            "/artisan settings → Open Settings.\n" +
-            "/artisan workshops → Open FC Workshops.\n" +
-            "/artisan builder → Open List Builder.\n" +
-            "/artisan automode → Toggles Automatic Action Execution Mode on/off.",
+            HelpMessage = "打开 Artisan 菜单。\n" +
+            "/artisan lists → 打开制作列表。\n" +
+            "/artisan lists <ID> → 打开指定 ID 的列表。\n" +
+            "/artisan lists <ID> start → 开始制作指定 ID 的列表。\n" +
+            "/artisan macros → 打开宏页面。\n" +
+            "/artisan macros <ID> → 打开指定 ID 的宏。\n" +
+            "/artisan endurance → 打开连续制作。\n" +
+            "/artisan endurance start|stop → 开始或停止连续制作。\n" +
+            "/artisan settings → 打开设置。\n" +
+            "/artisan workshops → 打开部队工房。\n" +
+            "/artisan builder → 打开列表生成器。\n" +
+            "/artisan automode → 切换自动执行技能模式。",
             ShowInHelp = true,
         });
 
@@ -332,19 +332,19 @@ public unsafe class Artisan : IDalamudPlugin
                         }
                         else
                         {
-                            DuoLog.Error("List ID does not exist.");
+                            DuoLog.Error("该列表 ID 不存在。");
                             return;
                         }
                     }
                     else
                     {
-                        DuoLog.Error("Unable to parse ID as a number.");
+                        DuoLog.Error("无法将 ID 解析为数字。");
                         return;
                     }
                 }
                 else
                 {
-                    DuoLog.Error("Unable to open list whilst processing.");
+                    DuoLog.Error("正在处理列表，无法打开其他列表。");
                     return;
                 }
             }
@@ -363,19 +363,19 @@ public unsafe class Artisan : IDalamudPlugin
                         }
                         else
                         {
-                            DuoLog.Error("Macro ID does not exist.");
+                            DuoLog.Error("该宏 ID 不存在。");
                             return;
                         }
                     }
                     else
                     {
-                        DuoLog.Error("Unable to parse ID as a number.");
+                        DuoLog.Error("无法将 ID 解析为数字。");
                         return;
                     }
                 }
                 else
                 {
-                    DuoLog.Error("Unable to open edit macros whilst crafting.");
+                    DuoLog.Error("制作过程中无法打开宏编辑器。");
                     return;
                 }
             }
@@ -386,17 +386,17 @@ public unsafe class Artisan : IDalamudPlugin
                 {
                     if (CraftingListUI.Processing)
                     {
-                        DuoLog.Error("Cannot start endurance whilst processing a list.");
+                        DuoLog.Error("正在处理列表，无法开始连续制作。");
                         return;
                     }
                     if (Endurance.RecipeID == 0)
                     {
-                        DuoLog.Error("Cannot start endurance without setting a recipe.");
+                        DuoLog.Error("请先选择配方，再开始连续制作。");
                         return;
                     }
                     if (!CraftingListFunctions.HasItemsForRecipe(Endurance.RecipeID))
                     {
-                        DuoLog.Error("Cannot start endurance as you do not possess all ingredients for your recipe in your inventory.");
+                        DuoLog.Error("背包中缺少此配方的材料，无法开始连续制作。");
                         return;
                     }
 
@@ -411,7 +411,7 @@ public unsafe class Artisan : IDalamudPlugin
                 {
                     if (!Endurance.Enable)
                     {
-                        DuoLog.Error("Endurance is not running so cannot be stopped.");
+                        DuoLog.Error("连续制作尚未运行。");
                         return;
                     }
                     if (Endurance.Enable)

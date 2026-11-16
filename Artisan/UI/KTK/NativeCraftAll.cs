@@ -121,10 +121,10 @@ namespace Artisan.UI.KTK
             {
                 Position = new Vector2(buttonX, buttonY),
                 Size = new Vector2(synthButton->Width, 36),
-                String = $"Craft All ({SynthesizeableCount})",
+                String = $"全部制作（{SynthesizeableCount} 次）",
                 OnClick = () => SynthesizeX(),
                 IsEnabled = SynthesizeableCount > 0,
-                TextTooltip = "Button added by Artisan.",
+                TextTooltip = "由 Artisan 添加的按钮。",
                 NodeId = 100000
             };
 
@@ -137,7 +137,7 @@ namespace Artisan.UI.KTK
                 OnValueUpdate = (t) =>
                 {
                     synthVal = t;
-                    SynthesizeAll?.String = synthVal == 0 ? $"Craft All ({SynthesizeableCount})" : $"Craft {t}";
+                    SynthesizeAll?.String = synthVal == 0 ? $"全部制作（{SynthesizeableCount} 次）" : $"制作 {t} 次";
                 },
                 NodeFlags = synthButton->NodeFlags,
                 Max = SynthesizeableCount,
@@ -182,7 +182,7 @@ namespace Artisan.UI.KTK
             synthVal = Math.Min(SynthesizeableCount, synthVal);
             SynthesizeXCounter.Value = synthVal;
             if (synthVal == 0)
-                SynthesizeAll.String = $"Craft All ({SynthesizeableCount})";
+                SynthesizeAll.String = $"全部制作（{SynthesizeableCount} 次）";
         }
 
         private void RegularOnSetup(AtkUnitBase* addon)
@@ -210,10 +210,10 @@ namespace Artisan.UI.KTK
             {
                 Position = new Vector2(buttonX, buttonY),
                 Size = new Vector2(synthBg->Width, synthBg->Height),
-                String = $"Craft All ({SynthesizeableCount})",
+                String = $"全部制作（{SynthesizeableCount} 次）",
                 OnClick = () => SynthesizeX(),
                 IsEnabled = SynthesizeableCount > 0,
-                TextTooltip = "Button added by Artisan.",
+                TextTooltip = "由 Artisan 添加的按钮。",
                 NodeId = 100000
             };
 
@@ -227,7 +227,7 @@ namespace Artisan.UI.KTK
                 OnValueUpdate = (t) =>
                 {
                     synthVal = t;
-                    SynthesizeAll?.String = synthVal == 0 ? $"Craft All ({SynthesizeableCount})" : $"Craft {t}";
+                    SynthesizeAll?.String = synthVal == 0 ? $"全部制作（{SynthesizeableCount} 次）" : $"制作 {t} 次";
                 },
                 Max = SynthesizeableCount,
                 IsEnabled = SynthesizeableCount > 0,
@@ -242,10 +242,10 @@ namespace Artisan.UI.KTK
                 {
                     Position = new Vector2(SynthesizeAll.X, buttonY + 32f.Scale()),
                     Size = new Vector2(140, 36),
-                    String = "Restock",
+                    String = "补充材料",
                     OnClick = () => RestockX(),
                     IsEnabled = true,
-                    TextTooltip = "Button added by Artisan.",
+                    TextTooltip = "由 Artisan 添加的按钮。",
                     NodeId = 100002
                 };
 
@@ -259,7 +259,7 @@ namespace Artisan.UI.KTK
                     OnValueUpdate = (t) =>
                     {
                         restockVal = t;
-                        RestockButton?.String = restockVal == 0 ? $"Restock" : $"Restock {t}";
+                        RestockButton?.String = restockVal == 0 ? $"补充材料" : $"补充 {t} 次材料";
                     },
                     Max = 999,
                     IsEnabled = true,
@@ -281,7 +281,7 @@ namespace Artisan.UI.KTK
                 if (ingredient.Item.RowId == 0) continue;
                 if (RetainerInfo.GetRetainerItemCount(ingredient.Item.RowId) < ingredient.Amount * restockVal)
                 {
-                    DuoLog.Warning($"Not enough stock for {ingredient.Item.Name} in retainers. Needed: {ingredient.Amount * restockVal}, Available: {RetainerInfo.GetRetainerItemCount(ingredient.Item.RowId)}");
+                    DuoLog.Warning($"雇员处的 {ingredient.Item.Name} 数量不足。需要 {ingredient.Amount * restockVal} 个，可用 {RetainerInfo.GetRetainerItemCount(ingredient.Item.RowId)} 个");
                     continue;
                 }
                 var amountToWithdraw = ingredient.Amount * restockVal;

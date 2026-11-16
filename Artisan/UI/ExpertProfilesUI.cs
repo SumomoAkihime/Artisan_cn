@@ -25,25 +25,25 @@ namespace Artisan.UI
         {
             try
             {
-                ImGui.TextWrapped($"An expert solver profile is a snapshot, or \"loadout\", of specific expert solver settings. Like macros, different profiles can be assigned to specific expert recipes.");
+                ImGui.TextWrapped($"专家配方方案保存一组专家求解器设置。你可以像分配宏一样，将不同方案分配给各个专家配方。");
 
-                ImGuiEx.TextWrapped(ImGuiColors.DalamudYellow, $"IMPORTANT: These are not advanced settings or \"expert user\" profiles. They are exclusively for the expert recipe solver.");
+                ImGuiEx.TextWrapped(ImGuiColors.DalamudYellow, $"重要提示：这些方案专用于专家配方求解器。");
                 var expertIcon = P.PluginUi.ExpertSettingsUI.expertIcon;
                 if (expertIcon != null)
                 {
-                    ImGuiEx.TextWrapped(ImGuiColors.DalamudYellow, $"Expert recipes have this icon in the crafting log:");
+                    ImGuiEx.TextWrapped(ImGuiColors.DalamudYellow, $"专家配方在制作笔记中显示此图标。");
                     ImGui.SameLine();
                     ImGui.Image(expertIcon.Handle, expertIcon.Size, new Vector2(0, 0), new Vector2(1, 1), new Vector4(0.94f, 0.57f, 0f, 1f));
                 }
 
                 ImGui.Dummy(new Vector2(0, 5f));
-                if (IconButtons.IconTextButton(Dalamud.Interface.FontAwesomeIcon.ExternalLinkAlt, "Edit Global Expert Solver Settings"))
+                if (IconButtons.IconTextButton(Dalamud.Interface.FontAwesomeIcon.ExternalLinkAlt, "编辑全局专家求解器设置"))
                 {
                     P.PluginUi.OpenWindow = OpenWindow.Main;
                 }
 
                 ImGui.Dummy(new Vector2(0, 10f));
-                ImGui.TextWrapped("Left click a profile to edit. Right click a profile to select it without editing.");
+                ImGui.TextWrapped("左键点击方案进行编辑，右键点击仅选中方案。");
 
                 ImGui.Dummy(new Vector2(0, 5f));
                 ImGui.Separator();
@@ -72,12 +72,12 @@ namespace Artisan.UI
 
         protected override string AddButtonTooltip()
         {
-            return "Add new profile";
+            return "添加新方案";
         }
 
         protected override string DeleteButtonTooltip()
         {
-            return "Permanently delete selected profile\r\n(hold Ctrl to confirm)";
+            return "永久删除所选方案\r\n（按住 Ctrl 确认）";
         }
 
         protected override bool Filtered(int idx)

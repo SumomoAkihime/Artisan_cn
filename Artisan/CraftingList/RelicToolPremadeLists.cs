@@ -72,7 +72,7 @@ internal static partial class RelicToolPremadeLists
             if (premadeCraftingLists.Any(x => x.ID == id))
                 continue;
 
-            premadeCraftingLists.Add(BuildList(id, $"Relic Weapon — {StepLabel(def.Step)}", def.Recipes));
+            premadeCraftingLists.Add(BuildList(id, $"古武器——{StepLabel(def.Step)}", def.Recipes));
             added = true;
         }
 
@@ -82,7 +82,7 @@ internal static partial class RelicToolPremadeLists
             if (premadeCraftingLists.Any(x => x.ID == id))
                 continue;
 
-            premadeCraftingLists.Add(BuildList(id, $"Relic Weapon — {StepLabel(def.Step)} — {def.Job}", [(def.RecipeId, def.Quantity)]));
+            premadeCraftingLists.Add(BuildList(id, $"古武器——{StepLabel(def.Step)}——{def.Job}", [(def.RecipeId, def.Quantity)]));
             added = true;
         }
 
@@ -116,28 +116,28 @@ internal static partial class RelicToolPremadeLists
 
     private static string StepLabel(RelicToolStep step) => step switch
     {
-        RelicToolStep.SkysteelPlus1 => "Skysteel +1",
-        RelicToolStep.Dragonsung => "Dragonsung",
-        RelicToolStep.AugmentedDragonsung => "Augmented Dragonsung",
-        RelicToolStep.Skysung => "Skysung",
-        RelicToolStep.Skybuilders => "Skybuilders'",
-        RelicToolStep.Augmented => "Augmented",
-        RelicToolStep.Crystalline => "Crystalline",
-        RelicToolStep.ChoraZois => "Chora-Zoi's",
-        RelicToolStep.Brilliant => "Brilliant",
-        RelicToolStep.Vrandtic => "Vrandtic",
-        RelicToolStep.Lodestar => "Lodestar",
-        RelicToolStep.Supra => "Supra",
-        RelicToolStep.Lucis => "Lucis",
-        RelicToolStep.ResplendentA => "Resplendent Component A",
-        RelicToolStep.ResplendentB => "Resplendent Component B",
-        RelicToolStep.ResplendentC => "Resplendent Component C",
-        RelicToolStep.Zodiac => "Zodiac",
-        RelicToolStep.Umbrae => "Umbrae (one-time step)",
-        RelicToolStep.Obscurum => "Obscurum (one-time step)",
-        RelicToolStep.Eclipticum => "Eclipticum (one-time step)",
-        RelicToolStep.Anima => "Anima",
-        RelicToolStep.Relic => "A Relic Reborn",
+        RelicToolStep.SkysteelPlus1 => "天钢 +1",
+        RelicToolStep.Dragonsung => "龙诗",
+        RelicToolStep.AugmentedDragonsung => "改良型龙诗",
+        RelicToolStep.Skysung => "天诗",
+        RelicToolStep.Skybuilders => "天工",
+        RelicToolStep.Augmented => "改良型",
+        RelicToolStep.Crystalline => "水晶",
+        RelicToolStep.ChoraZois => "乔拉佐伊",
+        RelicToolStep.Brilliant => "辉煌",
+        RelicToolStep.Vrandtic => "诺弗兰特",
+        RelicToolStep.Lodestar => "Lodestar 阶段",
+        RelicToolStep.Supra => "Supra 阶段",
+        RelicToolStep.Lucis => "Lucis 阶段",
+        RelicToolStep.ResplendentA => "辉煌工具部件 A",
+        RelicToolStep.ResplendentB => "辉煌工具部件 B",
+        RelicToolStep.ResplendentC => "辉煌工具部件 C",
+        RelicToolStep.Zodiac => "黄道武器",
+        RelicToolStep.Umbrae => "Umbrae（一次性阶段）",
+        RelicToolStep.Obscurum => "Obscurum（一次性阶段）",
+        RelicToolStep.Eclipticum => "Eclipticum（一次性阶段）",
+        RelicToolStep.Anima => "元灵武器",
+        RelicToolStep.Relic => "上古武器",
         _ => step.ToString(),
     };
 
@@ -151,7 +151,7 @@ internal static partial class RelicToolPremadeLists
         list = new NewCraftingList
         {
             ID = Convert.ToInt32(id),
-            Name = $"Relic Tool — {StepLabel(def.Step)} — {jobName}",
+            Name = $"制作工具——{StepLabel(def.Step)}——{jobName}",
             IsPremade = true,
         };
         list.Locked = true;

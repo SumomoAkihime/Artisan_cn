@@ -1,4 +1,5 @@
-﻿using Artisan.CraftingLogic.Solvers;
+﻿using Artisan.RawInformation.Character;
+using Artisan.CraftingLogic.Solvers;
 using Artisan.RawInformation;
 using Dalamud.Bindings.ImGui;
 using ECommons.DalamudServices;
@@ -51,24 +52,24 @@ namespace Artisan.UI.Tables
         private static float _colWidthMacroSteps;
         private static float _scale;
 
-        public readonly CraftLevelColumn _colCraftLevel = new() { Label = "Craft Level" };
-        public readonly ProgressColumn _colProgress = new() { Label = "Progress" };
-        public readonly QualityColumn _colQuality = new() { Label = "Quality" };
-        public readonly DurabilityColumn _colDurability = new() { Label = "Durability" };
-        public readonly StatLevelColumn _colStatLevel = new() { Label = "Stat Level" };
-        public readonly CraftsmanshipColumn _colCraftsmanship = new() { Label = "Craftsmanship" };
-        public readonly ControlColumn _colControl = new() { Label = "Control" };
-        public readonly CPColumn _colCP = new() { Label = "CP" };
-        public readonly IsExpertColumn _colIsExpert = new() { Label = "Expert" };
-        public readonly InitialQualityColumn _colInitialQuality = new() { Label = "Initial Quality" };
-        public readonly SpecialistColumn _colSpecialist = new() { Label = "Specialist" };
-        public readonly SteadyHandsColumn _colSteadyHands = new() { Label = "Steady Hand" };
-        public readonly UseHeartAndSoulColumn _colUseHeartAndSoul = new() { Label = "Heart & Soul" };
-        public readonly UseQuickInnoColumn _colUseQuickInno = new() { Label = "Quick Innovation" };
-        public readonly HasManipulationColumn _colHasManipulation = new() { Label = "Manipulation" };
-        public readonly EnsureReliabilityColumn _colEnsureReliability = new() { Label = "Ensure Reliability" };
-        public readonly BackloadProgressColumn _colBackloadProgress = new() { Label = "Backload Progress" };
-        public readonly MacroStepColumn _colMacroStep = new() { Label = "Macro Step Count" };
+        public readonly CraftLevelColumn _colCraftLevel = new() { Label = "配方等级" };
+        public readonly ProgressColumn _colProgress = new() { Label = "进展" };
+        public readonly QualityColumn _colQuality = new() { Label = "品质" };
+        public readonly DurabilityColumn _colDurability = new() { Label = "耐久" };
+        public readonly StatLevelColumn _colStatLevel = new() { Label = "角色等级" };
+        public readonly CraftsmanshipColumn _colCraftsmanship = new() { Label = "作业精度" };
+        public readonly ControlColumn _colControl = new() { Label = "加工精度" };
+        public readonly CPColumn _colCP = new() { Label = "制作力" };
+        public readonly IsExpertColumn _colIsExpert = new() { Label = "专家配方" };
+        public readonly InitialQualityColumn _colInitialQuality = new() { Label = "初始品质" };
+        public readonly SpecialistColumn _colSpecialist = new() { Label = "能工巧匠专家" };
+        public readonly SteadyHandsColumn _colSteadyHands = new() { Label = $"{Skills.SteadyHand.NameOfAction()}" };
+        public readonly UseHeartAndSoulColumn _colUseHeartAndSoul = new() { Label = "专心致志" };
+        public readonly UseQuickInnoColumn _colUseQuickInno = new() { Label = "快速改革" };
+        public readonly HasManipulationColumn _colHasManipulation = new() { Label = "掌握" };
+        public readonly EnsureReliabilityColumn _colEnsureReliability = new() { Label = "保证可靠性" };
+        public readonly BackloadProgressColumn _colBackloadProgress = new() { Label = "后置进展" };
+        public readonly MacroStepColumn _colMacroStep = new() { Label = "宏步数" };
 
         private static float TextWidth(string text) => ImGui.CalcTextSize(text).X + ImGui.GetStyle().ItemSpacing.X;
 
@@ -85,15 +86,15 @@ namespace Artisan.UI.Tables
                 _colWidthCraftsmanship = TextWidth(_colCraftsmanship.Label) / _scale + Table.ArrowWidth;
                 _colWidthControl = TextWidth(_colControl.Label) / _scale + Table.ArrowWidth;
                 _colWidthCP = Items.Count == 0 ? 0 : Items.Max(i => TextWidth(i.MinCP.ToString())) / _scale + Table.ArrowWidth;
-                _colWidthIsExpert = TextWidth("Expert") / _scale + Table.ArrowWidth;
+                _colWidthIsExpert = TextWidth(_colIsExpert.Label) / _scale + Table.ArrowWidth;
                 _colWidthInitialQuality = TextWidth(_colInitialQuality.Label) / _scale + Table.ArrowWidth;
-                _colWidthSpecialist = TextWidth("Yes") / _scale + Table.ArrowWidth;
+                _colWidthSpecialist = TextWidth("是") / _scale + Table.ArrowWidth;
                 _colWidthSteadyHands = TextWidth("0") / _scale + Table.ArrowWidth;
-                _colWidthUseHeartAndSoul = TextWidth("Yes") / _scale + Table.ArrowWidth;
-                _colWidthUseQuickInno = TextWidth("Yes") / _scale + Table.ArrowWidth;
-                _colWidthHasManipulation = TextWidth("Yes") / _scale + Table.ArrowWidth;
-                _colWidthEnsureReliability = TextWidth("Yes") / _scale + Table.ArrowWidth;
-                _colWidthBackloadProgress = TextWidth("Yes") / _scale + Table.ArrowWidth;
+                _colWidthUseHeartAndSoul = TextWidth("是") / _scale + Table.ArrowWidth;
+                _colWidthUseQuickInno = TextWidth("是") / _scale + Table.ArrowWidth;
+                _colWidthHasManipulation = TextWidth("是") / _scale + Table.ArrowWidth;
+                _colWidthEnsureReliability = TextWidth("是") / _scale + Table.ArrowWidth;
+                _colWidthBackloadProgress = TextWidth("是") / _scale + Table.ArrowWidth;
                 _colWidthMacroSteps = TextWidth(_colMacroStep.Label) / _scale + Table.ArrowWidth;
             }
         }
@@ -202,7 +203,7 @@ namespace Artisan.UI.Tables
 
         public sealed class IsExpertColumn : ClickableColumn
         {
-            public override string ToName(RaphaelOptions m) => m.IsExpert ? "Yes" : "No";
+            public override string ToName(RaphaelOptions m) => m.IsExpert ? "是" : "否";
             public override float Width => _colWidthIsExpert * ImGuiHelpers.GlobalScale;
             public override int Compare(RaphaelOptions lhs, RaphaelOptions rhs)
             {
@@ -222,7 +223,7 @@ namespace Artisan.UI.Tables
 
         public sealed class SpecialistColumn : ClickableColumn
         {
-            public override string ToName(RaphaelOptions m) => m.IsSpecialist.ToString();
+            public override string ToName(RaphaelOptions m) => m.IsSpecialist ? "是" : "否";
             public override float Width => _colWidthSpecialist * ImGuiHelpers.GlobalScale;
             public override int Compare(RaphaelOptions lhs, RaphaelOptions rhs)
             {
@@ -242,7 +243,7 @@ namespace Artisan.UI.Tables
 
         public sealed class UseHeartAndSoulColumn : ClickableColumn
         {
-            public override string ToName(RaphaelOptions m) => m.SolutionConfig.UseHeartAndSoul.ToString();
+            public override string ToName(RaphaelOptions m) => m.SolutionConfig.UseHeartAndSoul ? "是" : "否";
             public override float Width => _colWidthUseHeartAndSoul * ImGuiHelpers.GlobalScale;
             public override int Compare(RaphaelOptions lhs, RaphaelOptions rhs)
             {
@@ -252,7 +253,7 @@ namespace Artisan.UI.Tables
 
         public sealed class UseQuickInnoColumn : ClickableColumn
         {
-            public override string ToName(RaphaelOptions m) => m.SolutionConfig.UseQuickInno.ToString();
+            public override string ToName(RaphaelOptions m) => m.SolutionConfig.UseQuickInno ? "是" : "否";
             public override float Width => _colWidthUseQuickInno * ImGuiHelpers.GlobalScale;
             public override int Compare(RaphaelOptions lhs, RaphaelOptions rhs)
             {
@@ -262,7 +263,7 @@ namespace Artisan.UI.Tables
 
         public sealed class HasManipulationColumn : ClickableColumn
         {
-            public override string ToName(RaphaelOptions m) => m.SolutionConfig.HasManipulation.ToString();
+            public override string ToName(RaphaelOptions m) => m.SolutionConfig.HasManipulation ? "是" : "否";
             public override float Width => _colWidthHasManipulation * ImGuiHelpers.GlobalScale;
             public override int Compare(RaphaelOptions lhs, RaphaelOptions rhs)
             {
@@ -272,7 +273,7 @@ namespace Artisan.UI.Tables
 
         public sealed class EnsureReliabilityColumn : ClickableColumn
         {
-            public override string ToName(RaphaelOptions m) => m.SolutionConfig.EnsureReliability.ToString();
+            public override string ToName(RaphaelOptions m) => m.SolutionConfig.EnsureReliability ? "是" : "否";
             public override float Width => _colWidthEnsureReliability * ImGuiHelpers.GlobalScale;
             public override int Compare(RaphaelOptions lhs, RaphaelOptions rhs)
             {
@@ -282,7 +283,7 @@ namespace Artisan.UI.Tables
 
         public sealed class BackloadProgressColumn : ClickableColumn
         {
-            public override string ToName(RaphaelOptions m) => m.SolutionConfig.BackloadProgress.ToString();
+            public override string ToName(RaphaelOptions m) => m.SolutionConfig.BackloadProgress ? "是" : "否";
             public override float Width => _colWidthBackloadProgress * ImGuiHelpers.GlobalScale;
             public override int Compare(RaphaelOptions lhs, RaphaelOptions rhs)
             {

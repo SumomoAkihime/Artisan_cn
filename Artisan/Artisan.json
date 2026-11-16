@@ -1,16 +1,18 @@
 {
-  "Author": "Taurenkey (Puni.sh)",
+  "Author": "Taurenkey (Puni.sh)&Sumomo",
   "Name": "Artisan",
-  "Punchline": "A 'simple' crafting plugin.",
-  "Description": "The all-in-one crafting plugin.",
+  "Punchline": "一款“简单”的自动制作插件。",
+  "Description": "集自动制作、宏管理、制作列表、专家配方求解和模拟器于一体的制作插件。",
   "InternalName": "Artisan",
   "ApplicableVersion": "any",
   "IconUrl": "https://s3.puni.sh/media/plugin/6/icon-3h8wd5b9qr.png",
   "Tags": [
     "crafting"
   ],
-  "RepoUrl": "https://github.com/PunishXIV/Artisan",
+  "RepoUrl": "https://github.com/SumomoAkihime/Artisan_cn",
   "DalamudApiLevel": 15,
-  "DownloadLinkTesting": "https://love.puni.sh/plugins/Artisan/Testing/latest.zip",
-  "ChangeLog": "- Restore Gatherbuddy integration."
+  "DownloadLinkInstall": "https://raw.githubusercontent.com/SumomoAkihime/dalamud-plugin-repo/master/plugin-repo/plugins/Artisan/latest.zip",
+  "DownloadLinkUpdate": "https://raw.githubusercontent.com/SumomoAkihime/dalamud-plugin-repo/master/plugin-repo/plugins/Artisan/latest.zip",
+  "DownloadLinkTesting": "https://raw.githubusercontent.com/SumomoAkihime/dalamud-plugin-repo/master/plugin-repo/plugins/Artisan/latest.zip",
+  "ChangeLog": "简体中文界面首发，汉化设置、宏、制作列表、专家配方、模拟器及常用提示。兼容英文原版宏和求解器 IPC 名称。作者追加 Sumomo。"
 }

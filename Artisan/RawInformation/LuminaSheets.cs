@@ -176,10 +176,10 @@ namespace Artisan.RawInformation
     {
         public static string NameOfAction(this Skills skill, bool raphParseEn = false)
         {
-            if (skill == Skills.TouchCombo) return "Touch Combo";
-            if (skill == Skills.TouchComboRefined) return "Touch Combo (Refined Touch Route)";
+            if (skill == Skills.TouchCombo) return raphParseEn ? "Touch Combo" : "加工连击";
+            if (skill == Skills.TouchComboRefined) return raphParseEn ? "Touch Combo (Refined Touch Route)" : $"加工连击（{Skills.RefinedTouch.NameOfAction()}路线）";
             var id = skill.ActionId(ECommons.ExcelServices.Job.CRP);
-            return id == 0 ? "Artisan Recommendation" : id < 100000 ? Svc.Data.GetExcelSheet<Action>(raphParseEn ? Dalamud.Game.ClientLanguage.English : Svc.ClientState.ClientLanguage)[id].Name.ToString() : Svc.Data.GetExcelSheet<CraftAction>(raphParseEn ? Dalamud.Game.ClientLanguage.English : Svc.ClientState.ClientLanguage)[id].Name.ToString();
+            return id == 0 ? (raphParseEn ? "Artisan Recommendation" : "Artisan 推荐技能") : id < 100000 ? Svc.Data.GetExcelSheet<Action>(raphParseEn ? Dalamud.Game.ClientLanguage.English : Svc.ClientState.ClientLanguage)[id].Name.ToString() : Svc.Data.GetExcelSheet<CraftAction>(raphParseEn ? Dalamud.Game.ClientLanguage.English : Svc.ClientState.ClientLanguage)[id].Name.ToString();
         }
 
         public static ushort IconOfAction(this Skills skill, ECommons.ExcelServices.Job job)

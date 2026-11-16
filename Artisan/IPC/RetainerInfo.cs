@@ -423,7 +423,7 @@ namespace Artisan.IPC
 
             if (visits.Count == 0)
             {
-                Svc.Log.Debug("No requested items are available from retainers.");
+                Svc.Log.Debug("雇员处没有可补充的目标物品。");
                 return;
             }
 

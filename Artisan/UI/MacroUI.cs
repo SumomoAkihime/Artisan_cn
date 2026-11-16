@@ -21,7 +21,7 @@ namespace Artisan.UI
     {
         private static string _newMacroName = string.Empty;
         private static bool _keyboardFocus;
-        private const string MacroNamePopupLabel = "Macro Name";
+        private const string MacroNamePopupLabel = "宏名称";
         private static bool reorderMode = false;
 
         private static List<int> quickAssignPossibleDifficulties = new();
@@ -39,19 +39,19 @@ namespace Artisan.UI
         {
             try
             {
-                ImGui.TextWrapped("This tab will allow you to add macros that Artisan can use instead of its own decisions. Once you create a new macro, click on it from the list below to open up the macro editor window for your macro.");
+                ImGui.TextWrapped("在这里添加宏，让 Artisan 按宏执行。创建宏后，点击下方列表中的宏即可打开编辑器。");
                 ImGui.Separator();
 
                 if (Svc.ClientState.IsLoggedIn && Crafting.CurState is not Crafting.State.IdleNormal and not Crafting.State.IdleBetween)
                 {
-                    ImGui.Text($"Crafting in progress. Macro settings will be unavailable until you stop crafting.");
+                    ImGui.Text($"正在制作中，请停止制作后再修改宏设置。");
                     return;
                 }
                 ImGui.Spacing();
-                if (ImGui.Button("Import Macro From Clipboard"))
+                if (ImGui.Button("从剪贴板导入宏"))
                     OpenMacroNamePopup(MacroNameUse.FromClipboard);
 
-                if (ImGui.Button("Import Macro From Clipboard (Artisan Export)"))
+                if (ImGui.Button("从剪贴板导入宏（Artisan 导出格式）"))
                 {
                     try
                     {
@@ -65,11 +65,11 @@ namespace Artisan.UI
                     catch (Exception ex)
                     {
                         ex.Log();
-                        Notify.Error("Unable to import.");
+                        Notify.Error("无法导入。");
                     }
                 }
 
-                if (ImGui.Button("New Macro"))
+                if (ImGui.Button("新建宏"))
                     OpenMacroNamePopup(MacroNameUse.NewMacro);
 
                 DrawMacroNamePopup(MacroNameUse.FromClipboard);
@@ -78,14 +78,14 @@ namespace Artisan.UI
                 if (P.Config.MacroSolverConfig.Macros.Count > 0)
                 {
                     if (P.Config.MacroSolverConfig.Macros.Count > 1)
-                        ImGui.Checkbox("Reorder Mode (Click and Drag to Reorder)", ref reorderMode);
+                        ImGui.Checkbox("排序模式（拖动以调整顺序）", ref reorderMode);
                     else
                         reorderMode = false;
 
                     if (reorderMode)
-                        ImGuiEx.CenterColumnText("Reorder Mode");
+                        ImGuiEx.CenterColumnText("排序模式");
                     else
-                        ImGuiEx.CenterColumnText("Macro Editor Select");
+                        ImGuiEx.CenterColumnText("选择要编辑的宏");
 
                     if (ImGui.BeginChild("##selector", new Vector2(ImGui.GetContentRegionAvail().X, ImGui.GetContentRegionAvail().Y), true))
                     {
@@ -93,7 +93,7 @@ namespace Artisan.UI
                         {
                             var m = P.Config.MacroSolverConfig.Macros[i];
                             int cpCost = GetCPCost(m);
-                            var selected = ImGui.Selectable($"{m.Name} (CP Cost: {cpCost}) (ID: {m.ID})###{m.ID}");
+                            var selected = ImGui.Selectable($"{m.Name}（消耗制作力 {cpCost}）（ID: {m.ID}）###{m.ID}");
 
                             if (ImGui.IsItemActive() && !ImGui.IsItemHovered() && reorderMode)
                             {
@@ -198,7 +198,7 @@ namespace Artisan.UI
                     _keyboardFocus = false;
                 }
 
-                if (ImGui.InputText("Macro Name##macroName", ref _newMacroName, 64, ImGuiInputTextFlags.EnterReturnsTrue) && _newMacroName.Any())
+                if (ImGui.InputText("宏名称##macroName", ref _newMacroName, 64, ImGuiInputTextFlags.EnterReturnsTrue) && _newMacroName.Any())
                 {
                     switch (use)
                     {
@@ -220,16 +220,16 @@ namespace Artisan.UI
                                     macro.Steps = steps;
                                     P.Config.MacroSolverConfig.AddNewMacro(macro);
                                     P.Config.Save();
-                                    DuoLog.Information($"{macro.Name} has been saved.");
+                                    DuoLog.Information($"{macro.Name} 已保存。");
                                 }
                                 else
                                 {
-                                    DuoLog.Error("Unable to parse clipboard. Please check your clipboard contains a working macro with actions.");
+                                    DuoLog.Error("无法解析剪贴板内容，请确认其中包含有效的技能宏。");
                                 }
                             }
                             catch (Exception e)
                             {
-                                Svc.Log.Information($"Could not save new Macro from Clipboard:\n{e}");
+                                Svc.Log.Information($"无法从剪贴板保存新宏\n{e}");
                             }
 
                             break;
@@ -276,11 +276,17 @@ namespace Artisan.UI
                     action = action.Replace("\"", "");
                     if (string.IsNullOrEmpty(action)) continue;
 
-                    if (action.Equals("Artisan Recommendation", StringComparison.CurrentCultureIgnoreCase) || action.Equals("*"))
+                    if (action.Equals("Artisan Recommendation", StringComparison.CurrentCultureIgnoreCase) || action.Equals(Skills.None.NameOfAction(), StringComparison.CurrentCultureIgnoreCase) || action.Equals("*"))
                     {
                         res.Add(new() { Action = Skills.None });
                         continue;
                     }
+
+                    // 兼容英文原版导出的特殊加工连击步骤。
+                    if (action.Equals("Touch Combo", StringComparison.CurrentCultureIgnoreCase))
+                        action = Skills.TouchCombo.NameOfAction(raphParseEN);
+                    if (action.Equals("Touch Combo (Refined Touch Route)", StringComparison.CurrentCultureIgnoreCase))
+                        action = Skills.TouchComboRefined.NameOfAction(raphParseEN);
 
                     var act = Enum.GetValues(typeof(Skills)).Cast<Skills>().FirstOrDefault(s => s.NameOfAction(raphParseEN).Equals(action, StringComparison.CurrentCultureIgnoreCase));
                     if (act == default)
@@ -288,7 +294,7 @@ namespace Artisan.UI
                         act = Enum.GetValues(typeof(Skills)).Cast<Skills>().FirstOrDefault(s => s.NameOfAction(raphParseEN).Replace(" ", "").Replace("'", "").Equals(action, StringComparison.CurrentCultureIgnoreCase));
                         if (act == default)
                         {
-                            DuoLog.Error($"Unable to parse action: {action}");
+                            DuoLog.Error($"无法解析技能 {action}");
                             continue;
                         }
                     }

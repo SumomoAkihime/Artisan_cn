@@ -36,7 +36,7 @@ namespace Artisan.UI
             TitleBarButtons.Add(new()
             {
                 Icon = FontAwesomeIcon.Cog,
-                ShowTooltip = () => ImGui.SetTooltip("Open Config"),
+                ShowTooltip = () => ImGui.SetTooltip("打开设置"),
                 Click = (x) => P.PluginUi.IsOpen = true,
             });
         }
@@ -103,7 +103,7 @@ namespace Artisan.UI
                 if (foundRecipe == null && expertRecipe)
                     changed = true;
 
-                if (ImGui.Checkbox("Automatic Action Execution Mode", ref autoMode))
+                if (ImGui.Checkbox("自动执行推荐技能", ref autoMode))
                 {
                     P.Config.AutoMode = autoMode;
                     P.Config.Save();
@@ -117,7 +117,7 @@ namespace Artisan.UI
                     ImGui.BeginDisabled();
                 }
 
-                if (ImGui.Checkbox("Endurance Mode Toggle", ref enable))
+                if (ImGui.Checkbox("启用连续制作", ref enable))
                 {
                     Endurance.ToggleEndurance(enable);
                 }
@@ -125,7 +125,7 @@ namespace Artisan.UI
                 if (!CraftingListFunctions.HasItemsForRecipe(Endurance.RecipeID) && !Endurance.Enable)
                 {
                     ImGui.EndDisabled();
-                    ImGuiEx.Text(ImGuiColors.DalamudYellow, $"Missing Ingredients:\r\n- {string.Join("\r\n- ", PreCrafting.MissingIngredients(recipe))}");
+                    ImGuiEx.Text(ImGuiColors.DalamudYellow, $"缺少材料\r\n- {string.Join("\r\n- ", PreCrafting.MissingIngredients(recipe))}");
                 }
 
                 ExpertProfile profile = CraftingProcessor.GetExpertProfileForRecipe(config);
@@ -138,12 +138,12 @@ namespace Artisan.UI
 
                     if (expCfg.OverrideCosmicRecipeSettings && SolverIs(config, "expert"))
                     {
-                        ImGui.TextWrapped("These settings are overridden by your current expert profile.\r\nDisable that option to set it for each recipe.");
+                        ImGui.TextWrapped("当前专家配方方案已覆盖这些设置。\r\n关闭覆盖选项后，即可逐个配方设置。");
                         ImGui.BeginDisabled();
                     }
 
                     ImGui.PushItemWidth(100);
-                    if (ExpertSettingsUI.SliderIntWithIcons("MaxMaterialMiracles", ref maxMiracles, 0, 3, $"{(SolverIs(config, "expert") ? "[ex] " : "")}Max [s!MaterialMiracle] uses"))
+                    if (ExpertSettingsUI.SliderIntWithIcons("MaxMaterialMiracles", ref maxMiracles, 0, 3, $"{(SolverIs(config, "expert") ? "[ex] " : "")}最多使用 [s!MaterialMiracle] 的次数"))
                     {
                         if (SolverIs(config, "expert"))
                         {
@@ -158,11 +158,11 @@ namespace Artisan.UI
                     }
 
                     if (expCfg.OverrideCosmicRecipeSettings && SolverIs(config, "expert")) ImGui.EndDisabled();
-                    var mmNote = "To change Raphael solver usage, go to Settings > Raphael Solver Settings.";
+                    var mmNote = "如需调整 Raphael 的使用方式，请前往“设置 > Raphael 求解器设置”。";
                     if (SolverIs(config, "expert"))
-                        ImGuiComponents.HelpMarker($"This setting only applies to the expert solver.\r\n{mmNote}");
+                        ImGuiComponents.HelpMarker($"此设置仅适用于专家求解器。\r\n{mmNote}");
                     if (SolverIs(config, "standard"))
-                        ImGuiComponents.HelpMarker($"This will switch the Standard Recipe Solver over to the Expert Solver for the duration of the buff.\r\n{mmNote}");
+                        ImGuiComponents.HelpMarker($"增益持续期间会从普通配方求解器切换为专家求解器。\r\n{mmNote}");
 
                     if (expCfg.OverrideCosmicRecipeSettings && SolverIs(config, "expert")) ImGui.BeginDisabled();
 
@@ -187,10 +187,10 @@ namespace Artisan.UI
                                 ImGui.EndCombo();
                             }
                             ImGui.SameLine(0.0f, 4.0f);
-                            ExpertSettingsUI.DrawIconText("[ex] When to start");
+                            ExpertSettingsUI.DrawIconText("[ex] 开始时机");
                         }
                         else
-                            ImGui.Text("Use after this many steps:");
+                            ImGui.Text("经过以下步数后使用");
 
                         if ((SolverIs(config, "expert") && useMMWhen == MMSet.Steps) || SolverIs(config, "standard"))
                         {
@@ -211,7 +211,7 @@ namespace Artisan.UI
                             if (SolverIs(config, "expert"))
                             {
                                 ImGui.SameLine(0.0f, 4.0f);
-                                ExpertSettingsUI.DrawIconText("[ex] Number of steps");
+                                ExpertSettingsUI.DrawIconText("[ex] 步数");
                             }
                         }
                     }
@@ -228,10 +228,10 @@ namespace Artisan.UI
                         ImGui.PushItemWidth(100);
                         if (expCfg.OverrideCosmicRecipeSettings && SolverIs(config, "expert"))
                         {
-                            ImGui.TextWrapped("This setting is overridden by your current expert profile.\r\nDisable that option to set it for each recipe.");
+                            ImGui.TextWrapped("当前专家配方方案已覆盖此设置。\r\n关闭覆盖选项后，即可逐个配方设置。");
                             ImGui.BeginDisabled();
                         }
-                        if (ExpertSettingsUI.SliderIntWithIcons("MaxSteadyUses", ref maxSteady, 0, 2, "[ex] Max [s!SteadyHand] uses"))
+                        if (ExpertSettingsUI.SliderIntWithIcons("MaxSteadyUses", ref maxSteady, 0, 2, "[ex] 最多使用 [s!SteadyHand] 的次数"))
                         {
                             if (expCfg.OverrideCosmicRecipeSettings)
                                 expCfg.MaxSteadyUses = maxSteady;
@@ -240,11 +240,11 @@ namespace Artisan.UI
                             changed = true;
                         }
                         if (expCfg.OverrideCosmicRecipeSettings) ImGui.EndDisabled();
-                        ImGuiComponents.HelpMarker($"This setting only applies to the expert solver.\r\nTo change Raphael solver usage, go to Settings > Raphael Solver Settings.");
+                        ImGuiComponents.HelpMarker($"此设置仅适用于专家求解器。\r\n如需调整 Raphael 的使用方式，请前往“设置 > Raphael 求解器设置”。");
                     }
                     else if (config.SolverIsRaph || config.SolverIsStandard)
                     {
-                        ImGui.TextWrapped($"This mission supports {Skills.SteadyHand.NameOfAction()}. To configure its usage for the Raphael solver, go to Settings > Raphael Solver Settings.");
+                        ImGui.TextWrapped($"此任务支持 {Skills.SteadyHand.NameOfAction()}。如需配置 Raphael 的使用方式，请前往“设置 > Raphael 求解器设置”。");
                     }
                 }
 
@@ -254,7 +254,7 @@ namespace Artisan.UI
 
                     if (SimpleTweaks.IsFocusTweakEnabled())
                     {
-                        ImGuiEx.TextWrapped(ImGuiColors.DalamudRed, $@"Warning: You have the ""Auto Focus Recipe Search"" SimpleTweak enabled. This is highly incompatible with Artisan and is recommended to disable it.");
+                        ImGuiEx.TextWrapped(ImGuiColors.DalamudRed, $@"警告：Simple Tweaks 的 Auto Focus Recipe Search 功能已启用。该功能与 Artisan 严重冲突，建议关闭。");
                     }
 
                     if (Endurance.RecipeID == 0)

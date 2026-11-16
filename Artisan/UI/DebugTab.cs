@@ -1,6 +1,7 @@
 ﻿using Artisan.Autocraft;
 using Artisan.CraftingLists;
 using Artisan.CraftingLogic;
+using Condition = Artisan.CraftingLogic.CraftData.Condition;
 using Artisan.CraftingLogic.Solvers;
 using Artisan.GameInterop;
 using Artisan.GameInterop.CSExt;
@@ -52,16 +53,16 @@ namespace Artisan.UI
         {
             try
             {
-                ImGui.Checkbox("Debug logging", ref Debug);
-                ImGui.Checkbox("Track expert conditions", ref P.Config.DebugTrackConditionData);
-                if (ImGui.CollapsingHeader("Crafter's food"))
+                ImGui.Checkbox("调试日志", ref Debug);
+                ImGui.Checkbox("记录专家配方状态", ref P.Config.DebugTrackConditionData);
+                if (ImGui.CollapsingHeader("制作食物"))
                 {
                     foreach (var x in ConsumableChecker.GetFood())
                     {
                         ImGuiEx.Text($"{x.Id}: {x.Name}");
                     }
                 }
-                if (ImGui.CollapsingHeader("Crafter's food in inventory"))
+                if (ImGui.CollapsingHeader("背包中的制作食物"))
                 {
                     foreach (var x in ConsumableChecker.GetFood(true))
                     {
@@ -71,7 +72,7 @@ namespace Artisan.UI
                         }
                     }
                 }
-                if (ImGui.CollapsingHeader("Crafter's HQ food in inventory"))
+                if (ImGui.CollapsingHeader("背包中的 HQ 制作食物"))
                 {
                     foreach (var x in ConsumableChecker.GetFood(true, true))
                     {
@@ -81,14 +82,14 @@ namespace Artisan.UI
                         }
                     }
                 }
-                if (ImGui.CollapsingHeader("Crafter's pots"))
+                if (ImGui.CollapsingHeader("制作药品"))
                 {
                     foreach (var x in ConsumableChecker.GetPots())
                     {
                         ImGuiEx.Text($"{x.Id}: {x.Name}");
                     }
                 }
-                if (ImGui.CollapsingHeader("Crafter's pots in inventory"))
+                if (ImGui.CollapsingHeader("背包中的制作药品"))
                 {
                     foreach (var x in ConsumableChecker.GetPots(true))
                     {
@@ -98,7 +99,7 @@ namespace Artisan.UI
                         }
                     }
                 }
-                if (ImGui.CollapsingHeader("Crafter's HQ pots in inventory"))
+                if (ImGui.CollapsingHeader("背包中的 HQ 制作药品"))
                 {
                     foreach (var x in ConsumableChecker.GetPots(true, true))
                     {
@@ -108,14 +109,14 @@ namespace Artisan.UI
                         }
                     }
                 }
-                if (ImGui.CollapsingHeader("Manuals"))
+                if (ImGui.CollapsingHeader("指南"))
                 {
                     foreach (var x in ConsumableChecker.GetManuals())
                     {
                         ImGuiEx.Text($"{x.Id}: {x.Name}");
                     }
                 }
-                if (ImGui.CollapsingHeader("Manuals in inventory"))
+                if (ImGui.CollapsingHeader("背包中的指南"))
                 {
                     foreach (var x in ConsumableChecker.GetManuals(true))
                     {
@@ -125,14 +126,14 @@ namespace Artisan.UI
                         }
                     }
                 }
-                if (ImGui.CollapsingHeader("Squadron Manuals"))
+                if (ImGui.CollapsingHeader("冒险者分队指南"))
                 {
                     foreach (var x in ConsumableChecker.GetSquadronManuals())
                     {
                         ImGuiEx.Text($"{x.Id}: {x.Name}");
                     }
                 }
-                if (ImGui.CollapsingHeader("SquadronManuals in inventory"))
+                if (ImGui.CollapsingHeader("背包中的冒险者分队指南"))
                 {
                     foreach (var x in ConsumableChecker.GetSquadronManuals(true))
                     {
@@ -142,9 +143,9 @@ namespace Artisan.UI
                         }
                     }
                 }
-                if (ImGui.CollapsingHeader("Recipe Configs"))
+                if (ImGui.CollapsingHeader("配方设置"))
                 {
-                    if (ImGui.Button("Clear (Hold Ctrl)") && ImGui.GetIO().KeyCtrl)
+                    if (ImGui.Button("清除（按住 Ctrl）") && ImGui.GetIO().KeyCtrl)
                     {
                         P.Config.RecipeConfigs.Clear();
                         P.Config.Save();
@@ -152,23 +153,23 @@ namespace Artisan.UI
                     ImGui.BeginTable("DebugeRcipeConfigs", 9);
                     ImGui.TableHeader("DebugRecipeConfigs");
                     ImGui.TableNextColumn();
-                    ImGui.Text("Item");
+                    ImGui.Text("物品");
                     ImGui.TableNextColumn();
-                    ImGui.Text("requiredFood");
+                    ImGui.Text("所需食物");
                     ImGui.TableNextColumn();
-                    ImGui.Text("HQ?");
+                    ImGui.Text("是否 HQ");
                     ImGui.TableNextColumn();
-                    ImGui.Text("requiredPotion");
+                    ImGui.Text("所需药品");
                     ImGui.TableNextColumn();
-                    ImGui.Text("HQ?");
+                    ImGui.Text("是否 HQ");
                     ImGui.TableNextColumn();
-                    ImGui.Text("requiredManual");
+                    ImGui.Text("所需指南");
                     ImGui.TableNextColumn();
-                    ImGui.Text("requiredSquadronManual");
+                    ImGui.Text("所需分队指南");
                     ImGui.TableNextColumn();
-                    ImGui.Text("SolverType");
+                    ImGui.Text("求解器类型");
                     ImGui.TableNextColumn();
-                    ImGui.Text("SolverFlavour");
+                    ImGui.Text("求解器变体");
 
                     foreach (var (k, v) in P.Config.RecipeConfigs)
                     {
@@ -195,70 +196,70 @@ namespace Artisan.UI
                     }
                     ImGui.EndTable();
                 }
-                if (ImGui.CollapsingHeader("Base Stats"))
+                if (ImGui.CollapsingHeader("基础属性"))
                 {
                     ImGui.Text($"{CharacterStats.GetCurrentStats()}");
                 }
 
-                if (ImGui.CollapsingHeader("Crafting Stats") && Crafting.CurCraft != null && Crafting.CurStep != null)
+                if (ImGui.CollapsingHeader("制作属性") && Crafting.CurCraft != null && Crafting.CurStep != null)
                 {
-                    ImGui.Text($"Control: {Crafting.CurCraft.StatControl}");
-                    ImGui.Text($"Craftsmanship: {Crafting.CurCraft.StatCraftsmanship}");
-                    ImGui.Text($"Current Durability: {Crafting.CurStep.Durability}");
-                    ImGui.Text($"Max Durability: {Crafting.CurCraft.CraftDurability}");
-                    ImGui.Text($"Current Progress: {Crafting.CurStep.Progress}");
-                    ImGui.Text($"Max Progress: {Crafting.CurCraft.CraftProgress}");
-                    ImGui.Text($"Current Quality: {Crafting.CurStep.Quality}");
-                    ImGui.Text($"Max Quality: {Crafting.CurCraft.CraftQualityMax}");
-                    ImGui.Text($"Quality Percent: {Calculations.GetHQChance(Crafting.CurStep.Quality * 100.0 / Crafting.CurCraft.CraftQualityMax)}");
-                    ImGui.Text($"Item name: {Crafting.CurRecipe?.ItemResult.Value.Name.ToDalamudString()}");
-                    ImGui.Text($"Current Condition: {Crafting.CurStep.Condition}");
-                    ImGui.Text($"Current Step: {Crafting.CurStep.Index}");
-                    ImGui.Text($"Quick Synth: {Crafting.QuickSynthState.Cur} / {Crafting.QuickSynthState.Max}");
-                    ImGui.Text($"GS+ByregotCombo: {StandardSolver.GreatStridesByregotCombo(Crafting.CurCraft, Crafting.CurStep)}");
-                    ImGui.Text($"Base Quality: {Simulator.BaseQuality(Crafting.CurCraft)}");
-                    ImGui.Text($"Base Progress: {Simulator.BaseProgress(Crafting.CurCraft)}");
-                    ImGui.Text($"Predicted Quality: {StandardSolver.CalculateNewQuality(Crafting.CurCraft, Crafting.CurStep, CraftingProcessor.NextRec.Action)}");
-                    ImGui.Text($"Predicted Progress: {StandardSolver.CalculateNewProgress(Crafting.CurCraft, Crafting.CurStep, CraftingProcessor.NextRec.Action)}");
-                    ImGui.Text($"Collectibility Low: {Crafting.CurCraft.CraftQualityMin1}");
-                    ImGui.Text($"Collectibility Mid: {Crafting.CurCraft.CraftQualityMin2}");
-                    ImGui.Text($"Collectibility High: {Crafting.CurCraft.CraftQualityMin3}");
-                    ImGui.Text($"Crafting State: {Crafting.CurState}");
-                    ImGui.Text($"Can Finish: {StandardSolver.CanFinishCraft(Crafting.CurCraft, Crafting.CurStep, CraftingProcessor.NextRec.Action)}");
-                    ImGui.Text($"Current Rec: {CraftingProcessor.NextRec.Action.NameOfAction()}");
-                    ImGui.Text($"Previous Action: {Crafting.CurStep.PrevComboAction.NameOfAction()}");
-                    ImGui.Text($"Can insta delicate: {Crafting.CurStep.Index == 1 && StandardSolver.CanFinishCraft(Crafting.CurCraft, Crafting.CurStep, Skills.DelicateSynthesis) && StandardSolver.CalculateNewQuality(Crafting.CurCraft, Crafting.CurStep, Skills.DelicateSynthesis) >= Crafting.CurCraft.CraftQualityMin3}");
-                    ImGui.Text($"Flags: {Crafting.CurCraft.ConditionFlags}");
-                    ImGui.Text($"Material Miracle Charges: {Crafting.CurStep.MaterialMiracleCharges}");
-                    ImGui.Text($"Steady Hand Charges: {Crafting.CurStep.SteadyHandCharges}");
-                    ImGui.Text($"Steady Hand Stacks: {Crafting.CurStep.SteadyHandLeft}");
+                    ImGui.Text($"加工精度 {Crafting.CurCraft.StatControl}");
+                    ImGui.Text($"作业精度 {Crafting.CurCraft.StatCraftsmanship}");
+                    ImGui.Text($"当前耐久 {Crafting.CurStep.Durability}");
+                    ImGui.Text($"最大耐久 {Crafting.CurCraft.CraftDurability}");
+                    ImGui.Text($"当前进展 {Crafting.CurStep.Progress}");
+                    ImGui.Text($"最大进展 {Crafting.CurCraft.CraftProgress}");
+                    ImGui.Text($"当前品质 {Crafting.CurStep.Quality}");
+                    ImGui.Text($"最大品质 {Crafting.CurCraft.CraftQualityMax}");
+                    ImGui.Text($"品质百分比 {Calculations.GetHQChance(Crafting.CurStep.Quality * 100.0 / Crafting.CurCraft.CraftQualityMax)}");
+                    ImGui.Text($"物品名称 {Crafting.CurRecipe?.ItemResult.Value.Name.ToDalamudString()}");
+                    ImGui.Text($"当前状态 {Crafting.CurStep.Condition.ToLocalizedString()}");
+                    ImGui.Text($"当前步骤 {Crafting.CurStep.Index}");
+                    ImGui.Text($"简易制作 {Crafting.QuickSynthState.Cur} / {Crafting.QuickSynthState.Max}");
+                    ImGui.Text($"阔步与比尔格的祝福连击 {StandardSolver.GreatStridesByregotCombo(Crafting.CurCraft, Crafting.CurStep)}");
+                    ImGui.Text($"基础品质 {Simulator.BaseQuality(Crafting.CurCraft)}");
+                    ImGui.Text($"基础进展 {Simulator.BaseProgress(Crafting.CurCraft)}");
+                    ImGui.Text($"预计品质 {StandardSolver.CalculateNewQuality(Crafting.CurCraft, Crafting.CurStep, CraftingProcessor.NextRec.Action)}");
+                    ImGui.Text($"预计进展 {StandardSolver.CalculateNewProgress(Crafting.CurCraft, Crafting.CurStep, CraftingProcessor.NextRec.Action)}");
+                    ImGui.Text($"收藏价值第一档 {Crafting.CurCraft.CraftQualityMin1}");
+                    ImGui.Text($"收藏价值第二档 {Crafting.CurCraft.CraftQualityMin2}");
+                    ImGui.Text($"收藏价值第三档 {Crafting.CurCraft.CraftQualityMin3}");
+                    ImGui.Text($"制作状态 {Crafting.CurState}");
+                    ImGui.Text($"可完成制作 {StandardSolver.CanFinishCraft(Crafting.CurCraft, Crafting.CurStep, CraftingProcessor.NextRec.Action)}");
+                    ImGui.Text($"当前推荐 {CraftingProcessor.NextRec.Action.NameOfAction()}");
+                    ImGui.Text($"上一个技能 {Crafting.CurStep.PrevComboAction.NameOfAction()}");
+                    ImGui.Text($"可用精密制作一步完成 {Crafting.CurStep.Index == 1 && StandardSolver.CanFinishCraft(Crafting.CurCraft, Crafting.CurStep, Skills.DelicateSynthesis) && StandardSolver.CalculateNewQuality(Crafting.CurCraft, Crafting.CurStep, Skills.DelicateSynthesis) >= Crafting.CurCraft.CraftQualityMin3}");
+                    ImGui.Text($"标记 {Crafting.CurCraft.ConditionFlags}");
+                    ImGui.Text($"{Skills.MaterialMiracle.NameOfAction()}剩余次数 {Crafting.CurStep.MaterialMiracleCharges}");
+                    ImGui.Text($"{Skills.SteadyHand.NameOfAction()}剩余次数 {Crafting.CurStep.SteadyHandCharges}");
+                    ImGui.Text($"{Skills.SteadyHand.NameOfAction()}剩余层数 {Crafting.CurStep.SteadyHandLeft}");
                 }
 
-                if (ImGui.CollapsingHeader("Spiritbonds"))
+                if (ImGui.CollapsingHeader("精炼度"))
                 {
-                    ImGui.Text($"Weapon Spiritbond: {Spiritbond.Weapon}");
-                    ImGui.Text($"Off-hand Spiritbond: {Spiritbond.Offhand}");
-                    ImGui.Text($"Helm Spiritbond: {Spiritbond.Helm}");
-                    ImGui.Text($"Body Spiritbond: {Spiritbond.Body}");
-                    ImGui.Text($"Hands Spiritbond: {Spiritbond.Hands}");
-                    ImGui.Text($"Legs Spiritbond: {Spiritbond.Legs}");
-                    ImGui.Text($"Feet Spiritbond: {Spiritbond.Feet}");
-                    ImGui.Text($"Earring Spiritbond: {Spiritbond.Earring}");
-                    ImGui.Text($"Neck Spiritbond: {Spiritbond.Neck}");
-                    ImGui.Text($"Wrist Spiritbond: {Spiritbond.Wrist}");
-                    ImGui.Text($"Ring 1 Spiritbond: {Spiritbond.Ring1}");
-                    ImGui.Text($"Ring 2 Spiritbond: {Spiritbond.Ring2}");
+                    ImGui.Text($"主手精炼度 {Spiritbond.Weapon}");
+                    ImGui.Text($"副手精炼度 {Spiritbond.Offhand}");
+                    ImGui.Text($"头部精炼度 {Spiritbond.Helm}");
+                    ImGui.Text($"身体精炼度 {Spiritbond.Body}");
+                    ImGui.Text($"手部精炼度 {Spiritbond.Hands}");
+                    ImGui.Text($"腿部精炼度 {Spiritbond.Legs}");
+                    ImGui.Text($"脚部精炼度 {Spiritbond.Feet}");
+                    ImGui.Text($"耳饰精炼度 {Spiritbond.Earring}");
+                    ImGui.Text($"项链精炼度 {Spiritbond.Neck}");
+                    ImGui.Text($"手镯精炼度 {Spiritbond.Wrist}");
+                    ImGui.Text($"戒指 1 精炼度 {Spiritbond.Ring1}");
+                    ImGui.Text($"戒指 2 精炼度 {Spiritbond.Ring2}");
 
-                    ImGui.Text($"Spiritbond Ready Any: {Spiritbond.IsSpiritbondReadyAny()}");
+                    ImGui.Text($"存在可精制装备 {Spiritbond.IsSpiritbondReadyAny()}");
 
                 }
 
-                if (ImGui.CollapsingHeader("Quests"))
+                if (ImGui.CollapsingHeader("任务"))
                 {
                     QuestManager* qm = QuestManager.Instance();
                     foreach (var quest in qm->DailyQuests)
                     {
-                        ImGui.TextWrapped($"Quest ID: {quest.QuestId}, Sequence: {QuestManager.GetQuestSequence(quest.QuestId)}, Name: {quest.QuestId.NameOfQuest()}, Flags: {quest.Flags}");
+                        ImGui.TextWrapped($"任务 ID {quest.QuestId}，进度 {QuestManager.GetQuestSequence(quest.QuestId)}，名称 {quest.QuestId.NameOfQuest()}，标记 {quest.Flags}");
                     }
 
                 }
@@ -266,66 +267,66 @@ namespace Artisan.UI
                 if (ImGui.CollapsingHeader("IPC"))
                 {
                     ImGui.Text($"AutoRetainer: {AutoRetainerIPC.IsEnabled()}");
-                    if (ImGui.Button("Suppress"))
+                    if (ImGui.Button("暂停自动处理"))
                     {
                         AutoRetainerIPC.Suppress();
                     }
-                    if (ImGui.Button("Unsuppress"))
+                    if (ImGui.Button("恢复自动处理"))
                     {
                         AutoRetainerIPC.Unsuppress();
                     }
 
-                    ImGui.Text($"Endurance IPC: {Svc.PluginInterface.GetIpcSubscriber<bool>("Artisan.GetEnduranceStatus").InvokeFunc()}");
-                    ImGui.Text($"List IPC: {Svc.PluginInterface.GetIpcSubscriber<bool>("Artisan.IsListRunning").InvokeFunc()}");
-                    if (ImGui.Button("Enable"))
+                    ImGui.Text($"连续制作 IPC {Svc.PluginInterface.GetIpcSubscriber<bool>("Artisan.GetEnduranceStatus").InvokeFunc()}");
+                    ImGui.Text($"列表 IPC {Svc.PluginInterface.GetIpcSubscriber<bool>("Artisan.IsListRunning").InvokeFunc()}");
+                    if (ImGui.Button("启用"))
                     {
                         Svc.PluginInterface.GetIpcSubscriber<bool, object>("Artisan.SetEnduranceStatus").InvokeAction(true);
                     }
-                    if (ImGui.Button("Disable"))
+                    if (ImGui.Button("禁用"))
                     {
                         Svc.PluginInterface.GetIpcSubscriber<bool, object>("Artisan.SetEnduranceStatus").InvokeAction(false);
                     }
 
-                    if (ImGui.Button("Send Stop Request (true)"))
+                    if (ImGui.Button("发送停止请求（true）"))
                     {
                         Svc.PluginInterface.GetIpcSubscriber<bool, object>("Artisan.SetStopRequest").InvokeAction(true);
                     }
 
-                    if (ImGui.Button("Send Stop Request (false)"))
+                    if (ImGui.Button("发送停止请求（false）"))
                     {
                         Svc.PluginInterface.GetIpcSubscriber<bool, object>("Artisan.SetStopRequest").InvokeAction(false);
                     }
 
-                    if (ImGui.Button($"Stop Navmesh"))
+                    if (ImGui.Button($"停止 Navmesh"))
                     {
                         Svc.PluginInterface.GetIpcSubscriber<object>("vnavmesh.Stop").InvokeAction();
                     }
 
-                    ImGui.Text($"ATools Installed: {RetainerInfo.AToolsInstalled}");
-                    ImGui.Text($"ATools Enabled: {RetainerInfo.AToolsEnabled}");
-                    ImGui.Text($"ATools Allowed: {RetainerInfo.ATools}");
+                    ImGui.Text($"ATools 已安装 {RetainerInfo.AToolsInstalled}");
+                    ImGui.Text($"ATools 已启用 {RetainerInfo.AToolsEnabled}");
+                    ImGui.Text($"ATools 允许使用 {RetainerInfo.ATools}");
 
-                    if (ImGui.Button("Artisan Craft X"))
+                    if (ImGui.Button("Artisan 指定次数制作"))
                     {
                         IPC.IPC.CraftX(Endurance.RecipeID, 1);
                     }
-                    ImGui.Text($"IPC Override: {Endurance.IPCOverride}");
+                    ImGui.Text($"IPC 覆盖 {Endurance.IPCOverride}");
 
-                    if (ImGui.Button("Change Current Craft To Raphael (Temp)"))
+                    if (ImGui.Button("临时将当前配方切换为 Raphael"))
                     {
-                        IPC.IPC.ChangeSolver(Endurance.RecipeID, "Raphael Recipe Solver", true);
+                        IPC.IPC.ChangeSolver(Endurance.RecipeID, "Raphael 配方求解器", true);
                     }
-                    if (ImGui.Button("Change Current Craft To Raphael Only (Permanent)"))
+                    if (ImGui.Button("永久将当前配方切换为仅 Raphael"))
                     {
-                        IPC.IPC.ChangeSolver(Endurance.RecipeID, "Raphael Recipe Solver", false);
+                        IPC.IPC.ChangeSolver(Endurance.RecipeID, "Raphael 配方求解器", false);
                     }
-                    if (ImGui.Button("Reset back to non-temp solver"))
+                    if (ImGui.Button("恢复为非临时求解器"))
                     {
                         IPC.IPC.SetTempSolverBackToNormal(Endurance.RecipeID);
                     }
                 }
 
-                if (ImGui.CollapsingHeader("Collectables"))
+                if (ImGui.CollapsingHeader("收藏品"))
                 {
                     foreach (var item in LuminaSheets.ItemSheet.Values.Where(x => x.IsCollectable).OrderBy(x => x.LevelItem.RowId))
                     {
@@ -349,7 +350,7 @@ namespace Artisan.UI
                     if (recipes != null && recipes->Recipes != null)
                     {
                         if (recipes->SelectedIndex < recipes->RecipesCount)
-                            DrawRecipeEntry($"Selected {recipes->SelectedIndex}", recipes->Recipes + recipes->SelectedIndex);
+                            DrawRecipeEntry($"当前选择 {recipes->SelectedIndex}", recipes->Recipes + recipes->SelectedIndex);
                         for (int i = 0; i < recipes->RecipesCount; ++i)
                             DrawRecipeEntry(i.ToString(), recipes->Recipes + i);
                     }
@@ -359,35 +360,35 @@ namespace Artisan.UI
                     }
                 }
 
-                if (ImGui.CollapsingHeader("Gear"))
+                if (ImGui.CollapsingHeader("装备"))
                 {
-                    ImGui.TextUnformatted($"In-game stats: {CharacterInfo.Craftsmanship}/{CharacterInfo.Control}/{CharacterInfo.MaxCP}/{CharacterInfo.FCCraftsmanshipbuff}");
+                    ImGui.TextUnformatted($"游戏内属性 {CharacterInfo.Craftsmanship}/{CharacterInfo.Control}/{CharacterInfo.MaxCP}/{CharacterInfo.FCCraftsmanshipbuff}");
                     DrawEquippedGear();
                     foreach (ref var gs in RaptureGearsetModule.Instance()->Entries)
                         DrawGearset(ref gs);
                 }
 
-                if (ImGui.CollapsingHeader("Repairs"))
+                if (ImGui.CollapsingHeader("修理"))
                 {
-                    if (ImGui.Button("Repair all"))
+                    if (ImGui.Button("全部修理"))
                     {
                         RepairManager.ProcessRepair();
                     }
-                    ImGuiEx.Text($"Gear condition: {RepairManager.GetMinEquippedPercent()}");
+                    ImGuiEx.Text($"装备耐久 {RepairManager.GetMinEquippedPercent()}");
 
-                    ImGui.Text($"Can Repair: {(LuminaSheets.ItemSheet.ContainsKey((uint)DebugValue) ? LuminaSheets.ItemSheet[(uint)DebugValue].Name : "")} {RepairManager.CanRepairItem((uint)DebugValue)}");
-                    ImGui.Text($"Can Repair Any: {RepairManager.CanRepairAny()}");
-                    ImGui.Text($"Repair NPC Nearby: {RepairManager.RepairNPCNearby(out _)}");
+                    ImGui.Text($"可以修理 {(LuminaSheets.ItemSheet.ContainsKey((uint)DebugValue) ? LuminaSheets.ItemSheet[(uint)DebugValue].Name : "")} {RepairManager.CanRepairItem((uint)DebugValue)}");
+                    ImGui.Text($"存在可修理装备 {RepairManager.CanRepairAny()}");
+                    ImGui.Text($"附近有修理 NPC {RepairManager.RepairNPCNearby(out _)}");
 
-                    if (ImGui.Button("Interact with RepairNPC"))
+                    if (ImGui.Button("与修理 NPC 交互"))
                     {
                         P.TM.Enqueue(() => RepairManager.InteractWithRepairNPC(), "RepairManagerDebug");
                     }
 
-                    ImGui.Text($"Repair Price: {RepairManager.GetNPCRepairPrice()}");
+                    ImGui.Text($"修理费用 {RepairManager.GetNPCRepairPrice()}");
 
                 }
-                if (ImGui.CollapsingHeader("Recipe Level Completion"))
+                if (ImGui.CollapsingHeader("配方等级分类完成度"))
                 {
                     ImGui.Columns(8);
                     for (int i = (int)Job.CRP; i <= (int)Job.CUL; i++)
@@ -419,62 +420,62 @@ namespace Artisan.UI
                     }
                     ImGui.Columns(1);
                 }
-                if (ImGui.CollapsingHeader("Expert Condition Data"))
+                if (ImGui.CollapsingHeader("专家配方状态数据"))
                 {
                     Dictionary<string, string> recipeNames = new Dictionary<string, string>()
                     {
-                        { "None-60/3856/12323",    "Artisanal 2" },
-                        { "None-50/4672/15656",    "Artisanal 3" },
-                        { "None-55/5059/15474",    "Artisanal 4" },
-                        { "None-60/4220/14618",    "Oddly Delicate Skysung" },  // todo
-                        { "None-55/5077/14321",    "Resplendent A" }, // todo
-                        { "None-55/5095/14854",    "Resplendent B" }, // todo
-                        { "None-60/5470/16156",    "Resplendent C" }, // todo
-                        { "None-60/7480/13620",    "Otter Fountain" },
-                        { "None-60/7920/17240",    "Smaller Otter Fountain" },
-                        { "None-60/6600/15368",    "Connoisseur's Brilliant" },
-                        { "None-60/7040/16308",    "Connoisseur's Vrandtic" },
-                        { "None-60/8800/18040",    "Uncharted Course" }, // todo
-                        { "None-70/9240/20066",    "Aetherial Arbor" },
-                        { "None-80/9900/20300",    "Moon A (mixed 1 craft)" },
-                        { "MM-60/400/21000",       "Moon A (low prog)" },
-                        { "None-70/7500/15000",    "Moon A (mixed 3 craft)" },
-                        { "MM-80/9000/23000",      "Moon EX (80 dura)" },
-                        { "MM-70/8700/22000",      "Moon EX (70 dura)" },
-                        { "MM-30/7300/18900",      "Moon EX+ I Pre" },
-                        { "MM-55/10000/27400",     "Moon EX+ I Main" },
-                        { "MM-35/6500/18000",      "Moon EX+ II Pre" },
-                        { "MM-60/9500/26800",      "Moon EX+ II Main" },
-                        { "MM-40/8500/19500",      "Moon EX+ III Pre" },
-                        { "MM-70/11400/29800",     "Moon EX+ III Main" },
-                        { "None-55/10000/12000",   "Moon EX Weather" },
-                        { "MM-20/4700/14900",      "Moon EX+ Weather MM Pre" },
-                        { "MM-60/9500/24000",      "Moon EX+ Weather MM Main" },
-                        { "None-20/4700/14900",    "Moon EX+ Weather None Pre" },
-                        { "None-60/9300/22500",    "Moon EX+ Weather None Main" },
-                        { "None-80/5200/13700",    "Phaenna A (1 craft)" },
-                        { "None-70/4000/11200",    "Phaenna A (3 crafts)" },
-                        { "MM-60/500/15100",       "Phaenna A Miracle" },
+                        { "None-60/3856/12323",    "重建特供二期" },
+                        { "None-50/4672/15656",    "重建特供三期" },
+                        { "None-55/5059/15474",    "重建特供四期" },
+                        { "None-60/4220/14618",    "天钢工具精细材料" },  // todo
+                        { "None-55/5077/14321",    "辉煌工具材料 A" }, // todo
+                        { "None-55/5095/14854",    "辉煌工具材料 B" }, // todo
+                        { "None-60/5470/16156",    "辉煌工具材料 C" }, // todo
+                        { "None-60/7480/13620",    "水獭喷泉" },
+                        { "None-60/7920/17240",    "小型水獭喷泉" },
+                        { "None-60/6600/15368",    "收藏家辉煌工具" },
+                        { "None-60/7040/16308",    "收藏家诺弗兰特工具" },
+                        { "None-60/8800/18040",    "航路图" }, // todo
+                        { "None-70/9240/20066",    "以太树" },
+                        { "None-80/9900/20300",    "月面 A（混合，1 次制作）" },
+                        { "MM-60/400/21000",       "月面 A（低进展）" },
+                        { "None-70/7500/15000",    "月面 A（混合，3 次制作）" },
+                        { "MM-80/9000/23000",      "月面 EX（80 耐久）" },
+                        { "MM-70/8700/22000",      "月面 EX（70 耐久）" },
+                        { "MM-30/7300/18900",      "月面 EX+ I 前期" },
+                        { "MM-55/10000/27400",     "月面 EX+ I 主要阶段" },
+                        { "MM-35/6500/18000",      "月面 EX+ II 前期" },
+                        { "MM-60/9500/26800",      "月面 EX+ II 主要阶段" },
+                        { "MM-40/8500/19500",      "月面 EX+ III 前期" },
+                        { "MM-70/11400/29800",     "月面 EX+ III 主要阶段" },
+                        { "None-55/10000/12000",   "月面 EX 天气" },
+                        { "MM-20/4700/14900",      "月面 EX+ 天气 MM 前期" },
+                        { "MM-60/9500/24000",      "月面 EX+ 天气 MM 主要阶段" },
+                        { "None-20/4700/14900",    "月面 EX+ 天气无增益前期" },
+                        { "None-60/9300/22500",    "月面 EX+ 天气无增益主要阶段" },
+                        { "None-80/5200/13700",    "Phaenna A（1 次制作）" },
+                        { "None-70/4000/11200",    "Phaenna A（3 次制作）" },
+                        { "MM-60/500/15100",       "Phaenna A 奇迹" },
                         { "None-55/9700/11600",    "Phaenna EX-A" },
                         { "None-60/600/21100",     "Phaenna EX-A III" },
-                        { "MM-65/4200/14600",      "Phaenna EX-A Timed II" },
-                        { "MM-30/7000/19500",      "Phaenna EX+ I Pre" },
-                        { "MM-55/10200/27900",     "Phaenna EX+ I Main" },
-                        { "MM-35/6500/19200",      "Phaenna EX+ II Pre" },
-                        { "MM-60/9500/27600",      "Phaenna EX+ II Main" },
-                        { "MM-40/8900/23000",      "Phaenna EX+ III Pre" },
-                        { "MM-65/12000/32300",     "Phaenna EX+ III Main" }, // todo?
-                        { "None-60/1700/29700",    "Phaenna EX+ Timed Pre" },
-                        { "MM-70/2300/24700",      "Oizys EX-A Miracle" },
-                        { "Steady-70/9700/17300",  "Oizys EX-A Steady" },
-                        { "None-60/8500/19500",    "Oizys EX-A No Action" },
-                        { "None-70/8200/28300",    "Oizys EX+ Timed" },
-                        { "Steady-35/7500/21000",  "Oizys EX+ I Pre" },
-                        { "Steady-50/9800/27900",  "Oizys EX+ I Main" },
-                        { "Steady-35/8000/22000",  "Oizys EX+ II Pre" },
-                        { "Steady-60/11000/29100", "Oizys EX+ II Main" },
-                        { "Steady-50/9000/23000",  "Oizys EX+ III Pre" },
-                        { "Steady-70/12500/33500", "Oizys EX+ III Main" },
+                        { "MM-65/4200/14600",      "Phaenna EX-A 限时 II" },
+                        { "MM-30/7000/19500",      "Phaenna EX+ I 前期" },
+                        { "MM-55/10200/27900",     "Phaenna EX+ I 主要阶段" },
+                        { "MM-35/6500/19200",      "Phaenna EX+ II 前期" },
+                        { "MM-60/9500/27600",      "Phaenna EX+ II 主要阶段" },
+                        { "MM-40/8900/23000",      "Phaenna EX+ III 前期" },
+                        { "MM-65/12000/32300",     "Phaenna EX+ III 主要阶段" }, // todo?
+                        { "None-60/1700/29700",    "Phaenna EX+ 限时前期" },
+                        { "MM-70/2300/24700",      "Oizys EX-A 奇迹" },
+                        { "Steady-70/9700/17300",  $"Oizys EX-A {Skills.SteadyHand.NameOfAction()}" },
+                        { "None-60/8500/19500",    "Oizys EX-A 无技能" },
+                        { "None-70/8200/28300",    "Oizys EX+ 限时" },
+                        { "Steady-35/7500/21000",  "Oizys EX+ I 前期" },
+                        { "Steady-50/9800/27900",  "Oizys EX+ I 主要阶段" },
+                        { "Steady-35/8000/22000",  "Oizys EX+ II 前期" },
+                        { "Steady-60/11000/29100", "Oizys EX+ II 主要阶段" },
+                        { "Steady-50/9000/23000",  "Oizys EX+ III 前期" },
+                        { "Steady-70/12500/33500", "Oizys EX+ III 主要阶段" },
                     };
                     List<CraftingLogic.CraftData.Condition> tableConditions = new List<CraftingLogic.CraftData.Condition>()
                     {
@@ -489,18 +490,18 @@ namespace Artisan.UI
                         CraftingLogic.CraftData.Condition.Robust
                     };
 
-                    if (ImGui.Button("Load File"))
+                    if (ImGui.Button("加载文件"))
                     {
                         if (!P.Config.DebugTrackConditions.IsLoaded)
                             P.Config.DebugTrackConditions.LoadFile();
                     }
                     ImGui.SameLine();
-                    if (ImGui.Button("Refresh"))
+                    if (ImGui.Button("刷新"))
                     {
                         P.Config.DebugTrackConditions.TableLoaded = false;
                     }
                     ImGui.SameLine();
-                    if (ImGui.Button("Copy Combined"))
+                    if (ImGui.Button("复制合并数据"))
                     {
                         if (P.Config.DebugTrackConditions.IsLoaded && P.Config.DebugTrackConditions.combinedConditionData != null)
                         {
@@ -526,7 +527,7 @@ namespace Artisan.UI
                                 copyStr += "\r\n";
                             }
                             ImGui.SetClipboardText(copyStr);
-                            Notify.Success("Combined condition data copied to clipboard");
+                            Notify.Success("合并状态数据已复制到剪贴板");
                         }
                     }
 
@@ -577,23 +578,23 @@ namespace Artisan.UI
                     {
                         try
                         {
-                            ImGui.Text("Combined:");
+                            ImGui.Text("合计");
                             ImGui.BeginTable("ExpertConditionData", 14);
 
-                            ImGui.TableSetupColumn("Conditions", ImGuiTableColumnFlags.WidthFixed, 120.0f);
-                            ImGui.TableSetupColumn("Flags", ImGuiTableColumnFlags.WidthFixed, 50.0f);
-                            ImGui.TableSetupColumn("Dura/Prog/Qual", ImGuiTableColumnFlags.WidthFixed, 150.0f);
-                            ImGui.TableSetupColumn("Note", ImGuiTableColumnFlags.WidthFixed, 150.0f);
-                            ImGui.TableSetupColumn("Total", ImGuiTableColumnFlags.WidthFixed, 50.0f);
-                            ImGui.TableSetupColumn("Normal", ImGuiTableColumnFlags.WidthStretch, 0.0f);
-                            ImGui.TableSetupColumn("Good", ImGuiTableColumnFlags.WidthStretch, 0.0f);
-                            ImGui.TableSetupColumn("Centered", ImGuiTableColumnFlags.WidthStretch, 0.0f);
-                            ImGui.TableSetupColumn("Sturdy", ImGuiTableColumnFlags.WidthStretch, 0.0f);
-                            ImGui.TableSetupColumn("Pliant", ImGuiTableColumnFlags.WidthStretch, 0.0f);
-                            ImGui.TableSetupColumn("Malleable", ImGuiTableColumnFlags.WidthStretch, 0.0f);
-                            ImGui.TableSetupColumn("Primed", ImGuiTableColumnFlags.WidthStretch, 0.0f);
-                            ImGui.TableSetupColumn("Good Omen", ImGuiTableColumnFlags.WidthStretch, 0.0f);
-                            ImGui.TableSetupColumn("Robust", ImGuiTableColumnFlags.WidthStretch, 0.0f);
+                            ImGui.TableSetupColumn("状态", ImGuiTableColumnFlags.WidthFixed, 120.0f);
+                            ImGui.TableSetupColumn("标记", ImGuiTableColumnFlags.WidthFixed, 50.0f);
+                            ImGui.TableSetupColumn("耐久／进展／品质", ImGuiTableColumnFlags.WidthFixed, 150.0f);
+                            ImGui.TableSetupColumn("备注", ImGuiTableColumnFlags.WidthFixed, 150.0f);
+                            ImGui.TableSetupColumn("总计", ImGuiTableColumnFlags.WidthFixed, 50.0f);
+                            ImGui.TableSetupColumn(Condition.Normal.ToLocalizedString(), ImGuiTableColumnFlags.WidthStretch, 0.0f);
+                            ImGui.TableSetupColumn(Condition.Good.ToLocalizedString(), ImGuiTableColumnFlags.WidthStretch, 0.0f);
+                            ImGui.TableSetupColumn(Condition.Centered.ToLocalizedString(), ImGuiTableColumnFlags.WidthStretch, 0.0f);
+                            ImGui.TableSetupColumn(Condition.Sturdy.ToLocalizedString(), ImGuiTableColumnFlags.WidthStretch, 0.0f);
+                            ImGui.TableSetupColumn(Condition.Pliant.ToLocalizedString(), ImGuiTableColumnFlags.WidthStretch, 0.0f);
+                            ImGui.TableSetupColumn(Condition.Malleable.ToLocalizedString(), ImGuiTableColumnFlags.WidthStretch, 0.0f);
+                            ImGui.TableSetupColumn(Condition.Primed.ToLocalizedString(), ImGuiTableColumnFlags.WidthStretch, 0.0f);
+                            ImGui.TableSetupColumn(Condition.GoodOmen.ToLocalizedString(), ImGuiTableColumnFlags.WidthStretch, 0.0f);
+                            ImGui.TableSetupColumn(Condition.Robust.ToLocalizedString(), ImGuiTableColumnFlags.WidthStretch, 0.0f);
                             ImGui.TableHeadersRow();
 
                             var sortedData = P.Config.DebugTrackConditions.combinedConditionData.OrderBy(x => recipeNames.TryGetValue(x.Value.StatsString(), out var note) ? note : "");
@@ -624,12 +625,12 @@ namespace Artisan.UI
                         }
                         catch (Exception ex)
                         {
-                            Svc.Log.Error($"Error rendering condition table\n{ex}");
+                            Svc.Log.Error($"绘制状态表出错\n{ex}");
                         }
                     }
                 }
 
-                if (ImGui.CollapsingHeader("Quest Data"))
+                if (ImGui.CollapsingHeader("任务数据"))
                 {
                     var requiredQuests = CsvLoader.LoadResource<QuestRequiredItem>(CsvLoader.QuestRequiredItemResourceName, true, out var failed, out var exceptions, Svc.Data.GameData);
                     foreach (var questCats in Svc.Data.GetExcelSheet<Quest>().Where(x => x.JournalGenre.RowId is >= 165 and <= 172).GroupBy(x => x.JournalGenre.RowId).OrderBy(x => x.Key))
@@ -652,62 +653,62 @@ namespace Artisan.UI
                 ImGui.Separator();
                 ImGui.Dummy(new Vector2(0, 5f));
 
-                ImGui.Text($"Endurance Item: {Endurance.RecipeID} {Endurance.RecipeName}");
-                if (ImGui.Button($"Open Endurance Item"))
+                ImGui.Text($"连续制作物品 {Endurance.RecipeID} {Endurance.RecipeName}");
+                if (ImGui.Button($"打开连续制作物品"))
                 {
                     CraftingListFunctions.OpenRecipeByID(Endurance.RecipeID);
                 }
-                if (ImGui.Button($"Craft X IPC"))
+                if (ImGui.Button($"指定次数制作 IPC"))
                 {
                     IPC.IPC.CraftX((ushort)DebugValue, 1);
                 }
 
-                ImGui.InputInt("Debug Value", ref DebugValue, 1, 10);
-                if (ImGui.Button($"Open Recipe"))
+                ImGui.InputInt("调试数值", ref DebugValue, 1, 10);
+                if (ImGui.Button($"打开配方"))
                 {
                     PreCrafting.TaskSelectRecipe(Svc.Data.GetExcelSheet<Recipe>().GetRow((uint)DebugValue));
                 }
 
-                ImGui.Text($"Item Count? {CraftingListUI.NumberOfIngredient((uint)DebugValue)}");
+                ImGui.Text($"物品数量 {CraftingListUI.NumberOfIngredient((uint)DebugValue)}");
 
-                ImGui.Text($"Completed Recipe? {((uint)DebugValue).NameOfRecipe()} {P.ri.HasRecipeCrafted((uint)DebugValue)}");
+                ImGui.Text($"配方已制作 {((uint)DebugValue).NameOfRecipe()} {P.ri.HasRecipeCrafted((uint)DebugValue)}");
 
-                if (ImGui.Button($"Open And Quick Synth"))
+                if (ImGui.Button($"打开并简易制作"))
                 {
                     Operations.QuickSynthItem(DebugValue);
                 }
-                if (ImGui.Button($"Close Quick Synth Window"))
+                if (ImGui.Button($"关闭简易制作窗口"))
                 {
                     Operations.CloseQuickSynthWindow();
                 }
-                if (ImGui.Button($"Open Materia Window"))
+                if (ImGui.Button($"打开魔晶石精制窗口"))
                 {
                     Spiritbond.OpenMateriaMenu();
                 }
-                if (ImGui.Button($"Extract First Materia"))
+                if (ImGui.Button($"精制第一个魔晶石"))
                 {
                     Spiritbond.ExtractFirstMateria();
                 }
-                if (ImGui.Button("Debug Equip Item"))
+                if (ImGui.Button("调试装备物品"))
                 {
                     PreCrafting.TaskEquipItem(49374);
                 }
 
-                if (ImGui.Button("Toggle Walk"))
+                if (ImGui.Button("切换走路"))
                     Control.Instance()->IsWalking = !Control.Instance()->IsWalking;
 
                 if (ImGui.Button($"Pandora IPC"))
                 {
                     var state = Svc.PluginInterface.GetIpcSubscriber<string, bool?>($"PandorasBox.GetFeatureEnabled").InvokeFunc("Auto-Fill Numeric Dialogs");
-                    Svc.Log.Debug($"State of Auto-Fill Numeric Dialogs: {state}");
+                    Svc.Log.Debug($"自动填写数字对话框状态 {state}");
                     Svc.PluginInterface.GetIpcSubscriber<string, bool, object>($"PandorasBox.SetFeatureEnabled").InvokeAction("Auto-Fill Numeric Dialogs", !(state ?? false));
                     state = Svc.PluginInterface.GetIpcSubscriber<string, bool?>($"PandorasBox.GetFeatureEnabled").InvokeFunc("Auto-Fill Numeric Dialogs");
-                    Svc.Log.Debug($"State of Auto-Fill Numeric Dialogs after setting: {state}");
+                    Svc.Log.Debug($"设置后的自动填写数字对话框状态 {state}");
                 }
 
                 ref var debugOverrideValue = ref Ref<int>.Get("dov", -1);
                 ImGui.InputInt("dov", ref debugOverrideValue);
-                if (ImGui.Button("Set Ingredients"))
+                if (ImGui.Button("设置材料"))
                 {
                     CraftingListFunctions.SetIngredients(debugOverride: debugOverrideValue == -1?null: (uint)debugOverrideValue);
                 }
@@ -777,20 +778,20 @@ namespace Artisan.UI
                     using var n1 = ImRaii.TreeNode($"Ingredient {i}: {ing.ItemId} '{item?.Name}' (ilvl={item?.LevelItem.RowId}, hq={item?.CanBeHq}), max={ing.NumTotal}, nq={ing.NumAssignedNQ}/{ing.NumAvailableNQ}, hq={ing.NumAssignedHQ}/{ing.NumAvailableHQ}###ingy{ing.ItemId}");
                     if (n1)
                     {
-                        ImGui.InputInt("NQ Mats", ref NQMats);
-                        ImGui.InputInt("HQ Mats", ref HQMats);
+                        ImGui.InputInt("NQ 材料", ref NQMats);
+                        ImGui.InputInt("HQ 材料", ref HQMats);
 
-                        if (ImGui.Button("Set Specific"))
+                        if (ImGui.Button("设置指定数量"))
                         {
                             ing.SetSpecific(NQMats, HQMats);
                         }
 
-                        if (ImGui.Button("Set Max HQ"))
+                        if (ImGui.Button("设置最大 HQ 数量"))
                         {
                             ing.SetMaxHQ();
                         }
                         ImGui.SameLine();
-                        if (ImGui.Button("Set Max NQ"))
+                        if (ImGui.Button("设置最大 NQ 数量"))
                         {
                             ing.SetMaxNQ();
                         }
@@ -802,7 +803,7 @@ namespace Artisan.UI
             if (recipe != null)
             {
                 var startingQuality = Calculations.GetStartingQuality(recipe.Value, e->GetAssignedHQIngredients());
-                using var n2 = ImRaii.TreeNode($"Starting quality: {startingQuality}/{Calculations.RecipeMaxQuality(recipe.Value)}", ImGuiTreeNodeFlags.Leaf);
+                using var n2 = ImRaii.TreeNode($"初始品质 {startingQuality}/{Calculations.RecipeMaxQuality(recipe.Value)}", ImGuiTreeNodeFlags.Leaf);
             }
 
             Util.ShowObject(recipe!.Value.RecipeLevelTable.Value);
@@ -810,12 +811,12 @@ namespace Artisan.UI
 
         private static void DrawEquippedGear()
         {
-            using var nodeEquipped = ImRaii.TreeNode("Equipped gear");
+            using var nodeEquipped = ImRaii.TreeNode("当前穿戴装备");
             if (!nodeEquipped)
                 return;
 
             var stats = CharacterStats.GetBaseStatsEquipped();
-            ImGui.TextUnformatted($"Total stats: {stats.Craftsmanship}/{stats.Control}/{stats.CP}/{stats.SplendorCosmic}/{stats.Specialist}");
+            ImGui.TextUnformatted($"总属性 {stats.Craftsmanship}/{stats.Control}/{stats.CP}/{stats.SplendorCosmic}/{stats.Specialist}");
 
             var inventory = InventoryManager.Instance()->GetInventoryContainer(InventoryType.EquippedItems);
             if (inventory == null)
@@ -834,7 +835,7 @@ namespace Artisan.UI
                     ImGui.Text($"{details.Data.Value.LevelEquip} {details.Data.Value.Rarity}");
                     for (int j = 0; j < 5; ++j)
                     {
-                        using var m = ImRaii.TreeNode($"Materia {j}: {item->Materia[j]} {item->MateriaGrades[j]}", ImGuiTreeNodeFlags.Leaf);
+                        using var m = ImRaii.TreeNode($"魔晶石 {j}，{item->Materia[j]} {item->MateriaGrades[j]}", ImGuiTreeNodeFlags.Leaf);
                     }
                 }
             }
@@ -847,12 +848,12 @@ namespace Artisan.UI
 
             fixed (byte* name = gs.Name)
             {
-                using var nodeGearset = ImRaii.TreeNode($"Gearset {gs.Id} '{Dalamud.Memory.MemoryHelper.ReadString((nint)name, 48)}' {(Job)gs.ClassJob} ({gs.Flags})");
+                using var nodeGearset = ImRaii.TreeNode($"装备套装 {gs.Id} “{Dalamud.Memory.MemoryHelper.ReadString((nint)name, 48)}” {(Job)gs.ClassJob}（{gs.Flags}）");
                 if (!nodeGearset)
                     return;
 
                 var stats = CharacterStats.GetBaseStatsGearset(ref gs);
-                ImGui.TextUnformatted($"Total stats: {stats.Craftsmanship}/{stats.Control}/{stats.CP}/{stats.SplendorCosmic}/{stats.Specialist}");
+                ImGui.TextUnformatted($"总属性 {stats.Craftsmanship}/{stats.Control}/{stats.CP}/{stats.SplendorCosmic}/{stats.Specialist}");
 
                 for (int i = 0; i < gs.Items.Length; ++i)
                 {
@@ -866,7 +867,7 @@ namespace Artisan.UI
                     {
                         for (int j = 0; j < 5; ++j)
                         {
-                            using var m = ImRaii.TreeNode($"Materia {j}: {item.Materia[j]} {item.MateriaGrades[j]}", ImGuiTreeNodeFlags.Leaf);
+                            using var m = ImRaii.TreeNode($"魔晶石 {j}，{item.Materia[j]} {item.MateriaGrades[j]}", ImGuiTreeNodeFlags.Leaf);
                         }
                     }
                 }

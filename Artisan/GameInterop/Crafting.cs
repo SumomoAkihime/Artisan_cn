@@ -396,14 +396,14 @@ public static unsafe class Crafting
                         if (RaphaelCache.Tasks.ContainsKey(key))
                             return State.WaitStart;
 
-                        Svc.Log.Debug("Raphael set as config but has no solution, generating now...");
+                        Svc.Log.Debug("已选择 Raphael，但尚无可用方案，正在生成……");
                         RaphaelCache.Build(CurCraft, raphConfig, true);
                         return State.WaitStart; // wait for solution to be ready
                     }
                     else
                     {
                         if (EzThrottler.Throttle("CLIWarning", TimeSpan.FromSeconds(10)))
-                            DuoLog.Warning("Raphael CLI not found. Please check your anti-virus and ensure 'raphael-cli.bin' is whitelisted and re-install Artisan. Crafting will not start.");
+                            DuoLog.Warning("未找到 Raphael CLI。请检查杀毒软件，将 raphael-cli.bin 加入白名单后重新安装 Artisan。制作尚未开始。");
 
                         return State.InvalidState;
                     }

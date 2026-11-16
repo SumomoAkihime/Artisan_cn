@@ -29,10 +29,10 @@ public class ExpertSolverSettings
     public string GetMidUseTPSettingName(MidUseTPSetting value)
         => value switch
         {
-            MidUseTPSetting.MidUseTPGroundwork => $"(Early) {Skills.Groundwork.NameOfAction()}",
-            MidUseTPSetting.MidUseTPPrepIQ => $"(Early) {Skills.PreparatoryTouch.NameOfAction()} (build {Buffs.InnerQuiet.NameOfBuff()})",
-            MidUseTPSetting.MidUseTPEitherPreQuality => $"(Early) Either action based on {ConditionString.ToLower()}",
-            MidUseTPSetting.MidUseTPDuringQuality => $"(Late) Optimal {QualityString.ToLower()} action at max {Buffs.InnerQuiet.NameOfBuff()} (focus {QualityString.ToLower()})",
+            MidUseTPSetting.MidUseTPGroundwork => $"（前期）{Skills.Groundwork.NameOfAction()}",
+            MidUseTPSetting.MidUseTPPrepIQ => $"（前期）{Skills.PreparatoryTouch.NameOfAction()}（积累{Buffs.InnerQuiet.NameOfBuff()}）",
+            MidUseTPSetting.MidUseTPEitherPreQuality => $"（前期）根据{ConditionString.ToLower()}选择技能",
+            MidUseTPSetting.MidUseTPDuringQuality => $"（后期）{Buffs.InnerQuiet.NameOfBuff()}叠满后，使用最优{QualityString.ToLower()}技能（优先{QualityString.ToLower()}）",
             _ => throw new NotImplementedException()
         };
     public MidUseTPSetting MidUseTP = MidUseTPSetting.MidUseTPDuringQuality;
@@ -51,10 +51,10 @@ public class ExpertSolverSettings
     public string GetMMSet(MMSet value)
         => value switch
         {
-            MMSet.Steps => $"After X steps",
-            MMSet.Opener => $"After the special opener action",
-            MMSet.AfterOpener => $"At the start of the {Buffs.InnerQuiet.NameOfBuff()} phase",
-            MMSet.Quality => $"At the start of the {QualityString} phase",
+            MMSet.Steps => $"经过指定步数后",
+            MMSet.Opener => $"特殊起手技能之后",
+            MMSet.AfterOpener => $"{Buffs.InnerQuiet.NameOfBuff()}阶段开始时",
+            MMSet.Quality => $"{QualityString}阶段开始时",
             _ => throw new NotImplementedException()
         };
     public MMSet UseMMWhen = MMSet.AfterOpener;
@@ -73,8 +73,8 @@ public class ExpertSolverSettings
     public string GetOpenerSet(OpenerSet value)
         => value switch
         {
-            OpenerSet.Reflect => $"Always use {Skills.Reflect.NameOfAction()}",
-            OpenerSet.MuMe => $"Always use {Skills.MuscleMemory.NameOfAction()}",
+            OpenerSet.Reflect => $"始终使用 {Skills.Reflect.NameOfAction()}",
+            OpenerSet.MuMe => $"始终使用 {Skills.MuscleMemory.NameOfAction()}",
             _ => throw new NotImplementedException()
         };
     public OpenerSet OpenerAction = OpenerSet.Reflect;
@@ -99,9 +99,9 @@ public class ExpertSolverSettings
     public string GetPQPrimedManipSet(PQPrimedManipSet value)
         => value switch
         {
-            PQPrimedManipSet.NoPliant => $"Only if the recipe does not have {Condition.Pliant.ToLocalizedString()}",
-            PQPrimedManipSet.Always => $"Always",
-            PQPrimedManipSet.Never => $"Never",
+            PQPrimedManipSet.NoPliant => $"仅在配方不会出现{Condition.Pliant.ToLocalizedString()}时",
+            PQPrimedManipSet.Always => $"始终",
+            PQPrimedManipSet.Never => $"从不",
             _ => throw new NotImplementedException()
         };
     public PQPrimedManipSet PQPrimedManip = PQPrimedManipSet.NoPliant;
@@ -114,9 +114,9 @@ public class ExpertSolverSettings
     public string GetPQWasteNotSet(PQWasteNotSet value)
         => value switch
         {
-            PQWasteNotSet.NoPliant => $"Only if the recipe does not have {Condition.Pliant.ToLocalizedString()}",
-            PQWasteNotSet.Always => $"Always",
-            PQWasteNotSet.Never => $"Never",
+            PQWasteNotSet.NoPliant => $"仅在配方不会出现{Condition.Pliant.ToLocalizedString()}时",
+            PQWasteNotSet.Always => $"始终",
+            PQWasteNotSet.Never => $"从不",
             _ => throw new NotImplementedException()
         };
     public PQWasteNotSet PQWasteNot = PQWasteNotSet.Never;
@@ -133,9 +133,9 @@ public class ExpertSolverSettings
     public string GetWhenToForceProgressSettingName(WhenToForceProgressSetting value)
         => value switch
         {
-            WhenToForceProgressSetting.WhenToForceProgressNever => $"Never force progress",
-            WhenToForceProgressSetting.WhenToForceProgressBeforeQuality => $"Force progress upon reaching 10 {Buffs.InnerQuiet.NameOfBuff()} stacks",
-            WhenToForceProgressSetting.WhenToForceProgressASAP => $"Force progress ASAP after opener",
+            WhenToForceProgressSetting.WhenToForceProgressNever => $"从不强制提升进展",
+            WhenToForceProgressSetting.WhenToForceProgressBeforeQuality => $"{Buffs.InnerQuiet.NameOfBuff()}达到 10 层时强制提升进展",
+            WhenToForceProgressSetting.WhenToForceProgressASAP => $"起手后尽快强制提升进展",
             _ => throw new NotImplementedException()
         };
     public WhenToForceProgressSetting WhenToForceProgress = WhenToForceProgressSetting.WhenToForceProgressBeforeQuality;
@@ -150,9 +150,9 @@ public class ExpertSolverSettings
     public string GetMidKeepHighDuraSettingName(MidKeepHighDuraSetting value)
         => value switch
         {
-            MidKeepHighDuraSetting.MidKeepHighDuraUnbuffed => $"Use {Skills.Observe.NameOfAction()} for a better {ConditionString.ToLower()}, as long as {Buffs.Veneration.NameOfBuff()} isn't on",
-            MidKeepHighDuraSetting.MidKeepHighDuraVeneration => $"Use {Skills.Observe.NameOfAction()} for a better {ConditionString.ToLower()}, even during {Buffs.Veneration.NameOfBuff()}",
-            MidKeepHighDuraSetting.MidUseDura => $"Don't use {Skills.Observe.NameOfAction()}, just keep going",
+            MidKeepHighDuraSetting.MidKeepHighDuraUnbuffed => $"没有{Buffs.Veneration.NameOfBuff()}时，使用{Skills.Observe.NameOfAction()}等待更好的{ConditionString.ToLower()}",
+            MidKeepHighDuraSetting.MidKeepHighDuraVeneration => $"即使有{Buffs.Veneration.NameOfBuff()}，也使用{Skills.Observe.NameOfAction()}等待更好的{ConditionString.ToLower()}",
+            MidKeepHighDuraSetting.MidUseDura => $"继续制作，不使用{Skills.Observe.NameOfAction()}",
             _ => throw new NotImplementedException()
         };
     public MidKeepHighDuraSetting MidKeepHighDura = MidKeepHighDuraSetting.MidKeepHighDuraUnbuffed;
@@ -165,9 +165,9 @@ public class ExpertSolverSettings
     public string GetMidAllowIntensiveSettingName(MidAllowIntensiveSetting value)
         => value switch
         {
-            MidAllowIntensiveSetting.MidNoIntensive => $"Don't use {Skills.IntensiveSynthesis.NameOfAction()}",
-            MidAllowIntensiveSetting.MidAllowIntensiveVeneration => $"Use {Skills.IntensiveSynthesis.NameOfAction()} as long as {Buffs.Veneration.NameOfBuff()} is on",
-            MidAllowIntensiveSetting.MidAllowIntensiveUnbuffed => $"Use {Skills.IntensiveSynthesis.NameOfAction()} regardless of buffs",
+            MidAllowIntensiveSetting.MidNoIntensive => $"不使用{Skills.IntensiveSynthesis.NameOfAction()}",
+            MidAllowIntensiveSetting.MidAllowIntensiveVeneration => $"有{Buffs.Veneration.NameOfBuff()}时使用{Skills.IntensiveSynthesis.NameOfAction()}",
+            MidAllowIntensiveSetting.MidAllowIntensiveUnbuffed => $"无论增益如何，都使用{Skills.IntensiveSynthesis.NameOfAction()}",
             _ => throw new NotImplementedException()
         };
     public MidAllowIntensiveSetting MidAllowIntensive = MidAllowIntensiveSetting.MidNoIntensive;
@@ -184,9 +184,9 @@ public class ExpertSolverSettings
     public string GetPQGoodPreciseSet(PQGoodPreciseSet value)
         => value switch
         {
-            PQGoodPreciseSet.NoPliant => $"Only if the recipe does not have {Condition.Pliant.ToLocalizedString()}",
-            PQGoodPreciseSet.Always => $"Always",
-            PQGoodPreciseSet.Never => $"Never",
+            PQGoodPreciseSet.NoPliant => $"仅在配方不会出现{Condition.Pliant.ToLocalizedString()}时",
+            PQGoodPreciseSet.Always => $"始终",
+            PQGoodPreciseSet.Never => $"从不",
             _ => throw new NotImplementedException()
         };
     public PQGoodPreciseSet PQGoodPrecise = PQGoodPreciseSet.Always;
@@ -225,9 +225,9 @@ public class ExpertSolverSettings
     public string GetQQuickInnoGoodSet(QQuickInnoGoodSet value)
         => value switch
         {
-            QQuickInnoGoodSet.Any => $"Use {Skills.QuickInnovation.NameOfAction()} on any quality action",
-            QQuickInnoGoodSet.PrepTP => $"Only use {Skills.QuickInnovation.NameOfAction()} on free {Skills.PreparatoryTouch.NameOfAction()}",
-            QQuickInnoGoodSet.Disable => $"Don't use {Skills.QuickInnovation.NameOfAction()} (save for finisher)",
+            QQuickInnoGoodSet.Any => $"任意品质技能均可使用{Skills.QuickInnovation.NameOfAction()}",
+            QQuickInnoGoodSet.PrepTP => $"仅在免费使用{Skills.PreparatoryTouch.NameOfAction()}时使用{Skills.QuickInnovation.NameOfAction()}",
+            QQuickInnoGoodSet.Disable => $"保留{Skills.QuickInnovation.NameOfAction()}用于收尾",
             _ => throw new NotImplementedException()
         };
     public QQuickInnoGoodSet QQuickInnoGood = QQuickInnoGoodSet.Disable;

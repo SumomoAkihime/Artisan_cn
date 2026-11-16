@@ -46,17 +46,17 @@ namespace Artisan.CraftingLists
         {
             try
             {
-                ImGui.TextWrapped($@"This section is for building lists based on certain criteria rather than individually. Give your list a name and select your criteria from below then select ""Build List"" and a new list will be created with all items that match the criteria. If you do not select any checkboxes then that category will be treated as ""Any"" or ""All"" except for which job crafts it.");
+                ImGui.TextWrapped($@"根据条件批量生成列表。填写名称并选择条件后，点击“生成列表”，即可包含所有符合条件的物品。除制作职业外，未勾选条件的分类视为不限。");
 
                 ImGui.Separator();
 
-                ImGui.TextWrapped("List Name");
+                ImGui.TextWrapped("列表名称");
                 ImGui.PushItemWidth(ImGui.GetContentRegionAvail().X / 2);
                 ImGui.InputText("###NameInput", ref listName, 300);
 
                 ImGui.Columns(6, border: false);
 
-                ImGui.TextWrapped("Select Job(s)");
+                ImGui.TextWrapped("选择制作职业");
                 if (ImGui.BeginListBox("###JobSelectListBox", new System.Numerics.Vector2(ImGui.GetContentRegionAvail().X, 110)))
                 {
                     ImGui.Columns(2, border: false);
@@ -75,36 +75,36 @@ namespace Artisan.CraftingLists
                 }
 
 
-                ImGui.TextWrapped($"Already Crafted Recipe");
+                ImGui.TextWrapped($"已制作过的配方");
                 if (ImGui.BeginListBox("###AlreadyCraftedRecipes", new System.Numerics.Vector2(ImGui.GetContentRegionAvail().X, 32f.Scale())))
                 {
                     ImGui.Columns(2, border: false);
                     bool yes = alreadyCrafted[1];
-                    if (ImGui.Checkbox("Yes", ref yes))
+                    if (ImGui.Checkbox("是", ref yes))
                     {
                         alreadyCrafted[1] = yes;
                     }
                     ImGui.NextColumn();
                     bool no = alreadyCrafted[2];
-                    if (ImGui.Checkbox("No", ref no))
+                    if (ImGui.Checkbox("否", ref no))
                     {
                         alreadyCrafted[2] = no;
                     }
                     ImGui.EndListBox();
                 }
 
-                ImGui.TextWrapped($"Collectable Recipe");
+                ImGui.TextWrapped($"收藏品配方");
                 if (ImGui.BeginListBox("###CollectableRecipes", new System.Numerics.Vector2(ImGui.GetContentRegionAvail().X, 32f.Scale())))
                 {
                     ImGui.Columns(2, border: false);
                     bool yes = isCollectable[1];
-                    if (ImGui.Checkbox("Yes", ref yes))
+                    if (ImGui.Checkbox("是", ref yes))
                     {
                         isCollectable[1] = yes;
                     }
                     ImGui.NextColumn();
                     bool no = isCollectable[2];
-                    if (ImGui.Checkbox("No", ref no))
+                    if (ImGui.Checkbox("否", ref no))
                     {
                         isCollectable[2] = no;
                     }
@@ -113,7 +113,7 @@ namespace Artisan.CraftingLists
                 }
                 ImGui.NextColumn();
 
-                ImGui.TextWrapped($"Max Durability");
+                ImGui.TextWrapped($"最大耐久");
                 if (ImGui.BeginListBox("###SpecialListDurability", new System.Numerics.Vector2(ImGui.GetContentRegionAvail().X, 110)))
                 {
                     ImGui.Columns(2, border: false);
@@ -131,18 +131,18 @@ namespace Artisan.CraftingLists
                     DurY = ImGui.GetCursorPosY();
                 }
 
-                ImGui.TextWrapped($"Level-based Recipes");
+                ImGui.TextWrapped($"按等级分类的配方");
                 if (ImGui.BeginListBox("###IsLevelBasedRecipe", new System.Numerics.Vector2(ImGui.GetContentRegionAvail().X, 32f.Scale())))
                 {
                     ImGui.Columns(2, "DefaultID", false);
                     bool yes = isLevelBased[1];
-                    if (ImGui.Checkbox("Yes", ref yes))
+                    if (ImGui.Checkbox("是", ref yes))
                     {
                         isLevelBased[1] = yes;
                     }
                     ImGui.NextColumn();
                     bool no = isLevelBased[2];
-                    if (ImGui.Checkbox("No", ref no))
+                    if (ImGui.Checkbox("否", ref no))
                     {
                         isLevelBased[2] = no;
                     }
@@ -151,18 +151,18 @@ namespace Artisan.CraftingLists
                 }
 
 
-                ImGui.TextWrapped($"HQable Recipe");
+                ImGui.TextWrapped($"可制作 HQ 的配方");
                 if (ImGui.BeginListBox("###HQRecipes", new System.Numerics.Vector2(ImGui.GetContentRegionAvail().X, 32f.Scale())))
                 {
                     ImGui.Columns(2, border: false);
                     bool yes = isHQAble[1];
-                    if (ImGui.Checkbox("Yes", ref yes))
+                    if (ImGui.Checkbox("是", ref yes))
                     {
                         isHQAble[1] = yes;
                     }
                     ImGui.NextColumn();
                     bool no = isHQAble[2];
-                    if (ImGui.Checkbox("No", ref no))
+                    if (ImGui.Checkbox("否", ref no))
                     {
                         isHQAble[2] = no;
                     }
@@ -171,43 +171,43 @@ namespace Artisan.CraftingLists
                 }
 
                 ImGui.NextColumn();
-                ImGui.TextWrapped("Minimum Level");
+                ImGui.TextWrapped("最低等级");
                 ImGui.PushItemWidth(ImGui.GetContentRegionAvail().X);
                 ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, ImGui.GetStyle().FramePadding with { Y = 5 });
                 ImGui.SliderInt("###SpecialListMinLevel", ref minLevel, 1, 100);
                 ImGui.PopStyleVar();
 
                 ImGui.PushItemWidth(ImGui.GetContentRegionAvail().X);
-                ImGui.TextWrapped($"Recipe from a Book");
+                ImGui.TextWrapped($"秘籍配方");
                 if (ImGui.BeginListBox("###UnlockableRecipe", new System.Numerics.Vector2(ImGui.GetContentRegionAvail().X, 32f.Scale())))
                 {
                     ImGui.Columns(2, border: false);
                     bool yes = hasToBeUnlocked[1];
-                    if (ImGui.Checkbox("Yes", ref yes))
+                    if (ImGui.Checkbox("是", ref yes))
                     {
                         hasToBeUnlocked[1] = yes;
                     }
                     ImGui.NextColumn();
                     bool no = hasToBeUnlocked[2];
-                    if (ImGui.Checkbox("No", ref no))
+                    if (ImGui.Checkbox("否", ref no))
                     {
                         hasToBeUnlocked[2] = no;
                     }
                     ImGui.EndListBox();
                 }
 
-                ImGui.TextWrapped($"Quest Only Recipe");
+                ImGui.TextWrapped($"仅限任务的配方");
                 if (ImGui.BeginListBox("###QuestRecipe", new System.Numerics.Vector2(ImGui.GetContentRegionAvail().X, 32f.Scale())))
                 {
                     ImGui.Columns(2, border: false);
                     bool yes = questRecipe[1];
-                    if (ImGui.Checkbox("Yes", ref yes))
+                    if (ImGui.Checkbox("是", ref yes))
                     {
                         questRecipe[1] = yes;
                     }
                     ImGui.NextColumn();
                     bool no = questRecipe[2];
-                    if (ImGui.Checkbox("No", ref no))
+                    if (ImGui.Checkbox("否", ref no))
                     {
                         questRecipe[2] = no;
                     }
@@ -215,8 +215,8 @@ namespace Artisan.CraftingLists
                 }
 
 
-                ImGui.TextWrapped($"Name Contains");
-                ImGuiComponents.HelpMarker("Supports RegEx.");
+                ImGui.TextWrapped($"名称包含");
+                ImGuiComponents.HelpMarker("支持正则表达式。");
                 ImGuiEx.SetNextItemFullWidth();
                 ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, ImGui.GetStyle().FramePadding with { Y = 5 });
                 ImGui.InputText($"###NameContains", ref Contains, 100);
@@ -224,42 +224,42 @@ namespace Artisan.CraftingLists
                 ImGui.PopStyleVar();
                 ImGui.NextColumn();
 
-                ImGui.TextWrapped("Max Level");
+                ImGui.TextWrapped("最高等级");
                 ImGui.PushItemWidth(ImGui.GetContentRegionAvail().X);
                 ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, ImGui.GetStyle().FramePadding with { Y = 5 });
                 ImGui.SliderInt("###SpecialListMaxLevel", ref maxLevel, 1, 100);
                 ImGui.PopStyleVar();
                 ImGui.PushItemWidth(ImGui.GetContentRegionAvail().X);
-                ImGui.TextWrapped($"Expert Recipe");
+                ImGui.TextWrapped($"专家配方");
                 if (ImGui.BeginListBox("###ExpertRecipe", new System.Numerics.Vector2(ImGui.GetContentRegionAvail().X, 32f.Scale())))
                 {
                     ImGui.Columns(2, border: false);
                     bool yes = isExpert[1];
-                    if (ImGui.Checkbox("Yes", ref yes))
+                    if (ImGui.Checkbox("是", ref yes))
                     {
                         isExpert[1] = yes;
                     }
                     ImGui.NextColumn();
                     bool no = isExpert[2];
-                    if (ImGui.Checkbox("No", ref no))
+                    if (ImGui.Checkbox("否", ref no))
                     {
                         isExpert[2] = no;
                     }
                     ImGui.EndListBox();
                 }
 
-                ImGui.TextWrapped($"Secondary Recipe");
+                ImGui.TextWrapped($"副配方");
                 if (ImGui.BeginListBox("###SecondaryRecipes", new System.Numerics.Vector2(ImGui.GetContentRegionAvail().X, 32f.Scale())))
                 {
                     ImGui.Columns(2, border: false);
                     bool yes = isSecondary[1];
-                    if (ImGui.Checkbox("Yes", ref yes))
+                    if (ImGui.Checkbox("是", ref yes))
                     {
                         isSecondary[1] = yes;
                     }
                     ImGui.NextColumn();
                     bool no = isSecondary[2];
-                    if (ImGui.Checkbox("No", ref no))
+                    if (ImGui.Checkbox("否", ref no))
                     {
                         isSecondary[2] = no;
                     }
@@ -269,11 +269,11 @@ namespace Artisan.CraftingLists
                 ImGui.NextColumn();
 
                 ImGui.PushItemWidth(ImGui.GetContentRegionAvail().X);
-                ImGui.TextWrapped($"Min. Craftsmanship");
+                ImGui.TextWrapped($"最低作业精度");
                 ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, ImGui.GetStyle().FramePadding with { Y = 5 });
                 ImGui.SliderInt($"###MinCraftsmanship", ref minCraftsmanship, LuminaSheets.RecipeSheet.Values.Min(x => x.RequiredCraftsmanship), LuminaSheets.RecipeSheet.Values.Max(x => x.RequiredCraftsmanship));
                 ImGui.PopStyleVar();
-                ImGui.TextWrapped("Amount Result");
+                ImGui.TextWrapped("单次产出数量");
                 if (ImGui.BeginListBox("###Yields", new System.Numerics.Vector2(ImGui.GetContentRegionAvail().X, 120f.Scale())))
                 {
                     ImGui.Columns(2, border: false);
@@ -291,11 +291,11 @@ namespace Artisan.CraftingLists
 
                 ImGui.NextColumn();
                 ImGui.PushItemWidth(ImGui.GetContentRegionAvail().X);
-                ImGui.TextWrapped($"Min. Control");
+                ImGui.TextWrapped($"最低加工精度");
                 ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, ImGui.GetStyle().FramePadding with { Y = 5 });
                 ImGui.SliderInt($"###MinControl", ref minControl, LuminaSheets.RecipeSheet.Values.Min(x => x.RequiredControl), LuminaSheets.RecipeSheet.Values.Max(x => x.RequiredControl));
                 ImGui.PopStyleVar();
-                ImGui.TextWrapped("Stars");
+                ImGui.TextWrapped("星级");
                 if (ImGui.BeginListBox("###Stars", new System.Numerics.Vector2(ImGui.GetContentRegionAvail().X, 120f.Scale())))
                 {
                     foreach (var star in Stars)
@@ -315,7 +315,7 @@ namespace Artisan.CraftingLists
                 ImGui.Columns(1);
                 //ImGui.SetCursorPosY(DurY + 10);
                 ImGui.SetCursorPosX(ImGui.GetCursorPosX() + 4);
-                ImGui.TextWrapped("Base Stats");
+                ImGui.TextWrapped("基础属性");
                 ImGui.SetCursorPosX(ImGui.GetCursorPosX() + 4);
                 if (ImGui.BeginListBox("###Stats", new System.Numerics.Vector2(ImGui.GetContentRegionAvail().X, 120)))
                 {
@@ -337,26 +337,26 @@ namespace Artisan.CraftingLists
                 ImGui.Columns(1);
 
                 ImGui.Spacing();
-                if (ImGui.Button("Build List", new System.Numerics.Vector2(ImGui.GetContentRegionAvail().X, 0)))
+                if (ImGui.Button("生成列表", new System.Numerics.Vector2(ImGui.GetContentRegionAvail().X, 0)))
                 {
                     if (listName.IsNullOrWhitespace())
                     {
-                        Notify.Error("Please give your list a name.");
+                        Notify.Error("请填写列表名称。");
                         return;
                     }
 
-                    Notify.Info("Your list is being created. Please wait.");
+                    Notify.Info("正在生成列表，请稍候。");
                     Task.Run(() => CreateList(false)).ContinueWith(result => NotifySuccess(result));
                 }
-                if (ImGui.Button("Build List (with subcrafts)", new System.Numerics.Vector2(ImGui.GetContentRegionAvail().X, 0)))
+                if (ImGui.Button("生成列表（含中间素材）", new System.Numerics.Vector2(ImGui.GetContentRegionAvail().X, 0)))
                 {
                     if (listName.IsNullOrWhitespace())
                     {
-                        Notify.Error("Please give your list a name.");
+                        Notify.Error("请填写列表名称。");
                         return;
                     }
 
-                    Notify.Info("Your list is being created. Please wait.");
+                    Notify.Info("正在生成列表，请稍候。");
                     Task.Run(() => CreateList(true)).ContinueWith(result => NotifySuccess(result));
                 }
             }
@@ -367,7 +367,7 @@ namespace Artisan.CraftingLists
         {
             if (result.Result)
             {
-                Notify.Success($"{listName} has been created.");
+                Notify.Success($"{listName} 已创建。");
                 return true;
             }
             return false;
@@ -607,7 +607,7 @@ namespace Artisan.CraftingLists
 
             if (recipes.Count == 0)
             {
-                Notify.Error("Your list has no items");
+                Notify.Error("列表中没有物品");
                 return false;
             }
 

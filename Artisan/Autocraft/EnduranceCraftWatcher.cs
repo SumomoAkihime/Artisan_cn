@@ -43,8 +43,8 @@ namespace Artisan.Autocraft
                                     return;
                             }
                             Endurance.ToggleEndurance(false);
-                            Svc.Toasts.ShowError("You crafted a non-HQ item. Disabling Endurance.");
-                            DuoLog.Error("You crafted a non-HQ item. Disabling Endurance.");
+                            Svc.Toasts.ShowError("制作出了非 HQ 物品，已关闭连续制作。");
+                            DuoLog.Error("制作出了非 HQ 物品，已关闭连续制作。");
                         }
                     }
                 }
@@ -60,7 +60,7 @@ namespace Artisan.Autocraft
 
         private static void OnCraftFinished(Lumina.Excel.Sheets.Recipe? recipe, CraftState craft, StepState finalStep, bool cancelled)
         {
-            Svc.Log.Debug($"Craft Finished");
+            Svc.Log.Debug($"制作完成");
 
             if (CraftingListUI.Processing)
             {
@@ -81,14 +81,14 @@ namespace Artisan.Autocraft
                 if (cancelled)
                 {
                     Endurance.ToggleEndurance(false);
-                    Svc.Toasts.ShowError("You've cancelled a craft. Disabling Endurance.");
-                    DuoLog.Error("You've cancelled a craft. Disabling Endurance.");
+                    Svc.Toasts.ShowError("你取消了制作，已关闭连续制作。");
+                    DuoLog.Error("你取消了制作，已关闭连续制作。");
                 }
                 else if (finalStep.Progress < craft.CraftProgress && P.Config.EnduranceStopFail)
                 {
                     Endurance.ToggleEndurance(false);
-                    Svc.Toasts.ShowError("You failed a craft. Disabling Endurance.");
-                    DuoLog.Error("You failed a craft. Disabling Endurance.");
+                    Svc.Toasts.ShowError("制作失败，已关闭连续制作。");
+                    DuoLog.Error("制作失败，已关闭连续制作。");
                 }
                 else if (P.Config.CraftingX && P.Config.CraftX > 0)
                 {

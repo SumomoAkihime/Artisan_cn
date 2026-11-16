@@ -64,7 +64,7 @@ public unsafe static class PreCrafting
             catch (Exception ex)
             {
                 ReloadedShitItself = true;
-                Svc.Framework.RunOnTick(() => DuoLog.Error("Artisan has failed to initialise a memory hook due to a bug in a third party library. Some functionality may not work correctly. Please restart your game to try and resolve."), TimeSpan.FromSeconds(3));
+                Svc.Framework.RunOnTick(() => DuoLog.Error("第三方库错误导致 Artisan 无法初始化内存钩子，部分功能可能异常。请尝试重启游戏。"), TimeSpan.FromSeconds(3));
             }
         }
     }
@@ -191,7 +191,7 @@ public unsafe static class PreCrafting
             {
                 List<string> missingIngredients = MissingIngredients(recipe);
 
-                DuoLog.Error($"Not all ingredients for {recipe.ItemResult.Value.Name.ToDalamudString()} found.\r\nMissing: {string.Join(", ", missingIngredients)}");
+                DuoLog.Error($"未找到 {recipe.ItemResult.Value.Name.ToDalamudString()} 的全部材料。\r\n缺少 {string.Join(", ", missingIngredients)}");
                 return;
             }
 
@@ -375,7 +375,7 @@ public unsafe static class PreCrafting
 
         if (equipGearsetLoops >= 5)
         {
-            DuoLog.Error("Unable to switch gearsets.");
+            DuoLog.Error("无法切换装备套装。");
             return TaskResult.Abort;
         }
 

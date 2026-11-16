@@ -1,4 +1,5 @@
-﻿using Artisan.CraftingLogic.CraftData;
+﻿using Artisan.RawInformation;
+using Artisan.CraftingLogic.CraftData;
 using Artisan.GameInterop;
 using Artisan.GameInterop.CSExt;
 using Artisan.RawInformation.Character;
@@ -18,25 +19,25 @@ public static class Simulator
 {
     public enum CraftStatus
     {
-        [Description("Craft in progress")]
+        [Description("制作中")]
         InProgress,
-        [Description("Craft failed due to durability")]
+        [Description("耐久耗尽，制作失败")]
         FailedDurability,
-        [Description("Craft failed due to minimum quality not being met")]
+        [Description("未达到最低品质要求，制作失败")]
         FailedMinQuality,
-        [Description($"Craft has completed 1st quality breakpoint")]
+        [Description($"制作完成，达到品质第一档")]
         SucceededQ1,
-        [Description($"Craft has completed 2nd quality breakpoint")]
+        [Description($"制作完成，达到品质第二档")]
         SucceededQ2,
-        [Description($"Craft has completed 3rd quality breakpoint")]
+        [Description($"制作完成，达到品质第三档")]
         SucceededQ3,
-        [Description($"Craft has completed with max quality")]
+        [Description($"制作完成，达到最高品质")]
         SucceededMaxQuality,
-        [Description($"Craft has completed without max quality")]
+        [Description($"制作完成，品质未满")]
         SucceededSomeQuality,
-        [Description($"Craft has completed, no quality required")]
+        [Description($"制作完成，无品质要求")]
         SucceededNoQualityReq,
-        [Description($"Craft has completed, quality required met")]
+        [Description($"制作完成，已满足品质要求")]
         SucceededMetQualityReq,
 
         Count
@@ -128,7 +129,7 @@ public static class Simulator
     {
         hintColor = ImGuiColors.DalamudWhite;
         var solver = CraftingProcessor.GetSolverForRecipe(config, craft).CreateSolver(craft);
-        if (solver == null) return "No valid solver found.";
+        if (solver == null) return "未找到可用的求解器。";
         var startingQuality = GetStartingQuality(recipe, assumeMaxStartingQuality, craft.StatLevel);
         var time = SolverUtils.EstimateCraftTime(solver, craft, startingQuality);
         var result = SolverUtils.SimulateSolverExecution(solver, craft, startingQuality);
@@ -137,18 +138,18 @@ public static class Simulator
 
         string solverHint = status switch
         {
-            CraftStatus.InProgress => "Craft did not finish (solver failed to return any more steps before finishing).",
-            CraftStatus.FailedDurability => $"Craft failed due to durability shortage. (P: {(float)result.Progress / craft.CraftProgress * 100:f0}%, Q: {(float)result.Quality / craft.CraftQualityMax * 100:f0}%)",
-            CraftStatus.FailedMinQuality => $"Craft completed but didn't meet minimum quality(P: {(float)result.Progress / craft.CraftProgress * 100:f0}%, Q: {(float)result.Quality / craft.CraftQualityMax * 100:f0}%).",
-            CraftStatus.SucceededQ1 => $"Craft completed and managed to hit 1st quality threshold in {time.TotalSeconds:f0}s.",
-            CraftStatus.SucceededQ2 => $"Craft completed and managed to hit 2nd quality threshold in {time.TotalSeconds:f0}s.",
-            CraftStatus.SucceededQ3 => $"Craft completed and managed to hit 3rd quality threshold in {time.TotalSeconds:f0}s!",
-            CraftStatus.SucceededMaxQuality => $"Craft completed with full quality in {time.TotalSeconds:f0}s!",
-            CraftStatus.SucceededSomeQuality => $"Craft completed but didn't max out quality ({hq}%) in {time.TotalSeconds:f0}s",
-            CraftStatus.SucceededNoQualityReq => $"Craft completed, no quality required in {time.TotalSeconds:f0}s!",
-            CraftStatus.SucceededMetQualityReq => $"Craft completed and minimum quality required met in {time.TotalSeconds:f0}s!",
-            CraftStatus.Count => "You shouldn't be able to see this. Report it please.",
-            _ => "You shouldn't be able to see this. Report it please.",
+            CraftStatus.InProgress => "制作未完成，求解器提前停止返回后续步骤。",
+            CraftStatus.FailedDurability => $"耐久不足，制作失败（进展 {(float)result.Progress / craft.CraftProgress * 100:f0}%，品质 {(float)result.Quality / craft.CraftQualityMax * 100:f0}%）。",
+            CraftStatus.FailedMinQuality => $"制作完成，但未达到最低品质要求（进展 {(float)result.Progress / craft.CraftProgress * 100:f0}%，品质 {(float)result.Quality / craft.CraftQualityMax * 100:f0}%）。",
+            CraftStatus.SucceededQ1 => $"制作完成，达到品质第一档，用时 {time.TotalSeconds:f0} 秒。",
+            CraftStatus.SucceededQ2 => $"制作完成，达到品质第二档，用时 {time.TotalSeconds:f0} 秒。",
+            CraftStatus.SucceededQ3 => $"制作完成，达到品质第三档，用时 {time.TotalSeconds:f0} 秒。",
+            CraftStatus.SucceededMaxQuality => $"制作完成，达到最高品质，用时 {time.TotalSeconds:f0} 秒。",
+            CraftStatus.SucceededSomeQuality => $"制作完成，品质未满（{hq}%），用时 {time.TotalSeconds:f0} 秒。",
+            CraftStatus.SucceededNoQualityReq => $"制作完成，无品质要求，用时 {time.TotalSeconds:f0} 秒。",
+            CraftStatus.SucceededMetQualityReq => $"制作完成，已达到最低品质要求，用时 {time.TotalSeconds:f0} 秒。",
+            CraftStatus.Count => "发生了意外情况，请反馈此问题。",
+            _ => "发生了意外情况，请反馈此问题。",
         };
 
 
@@ -331,24 +332,24 @@ public static class Simulator
         {
             reason = action switch
             {
-                Skills.IntensiveSynthesis or Skills.PreciseTouch or Skills.TricksOfTrade => "Condition is not Good/Excellent or Heart and Soul is not active",
-                Skills.PrudentSynthesis or Skills.PrudentTouch => "You have a Waste Not buff",
-                Skills.MuscleMemory or Skills.Reflect => "You are not on the first step of the craft",
-                Skills.TrainedFinesse => "You have less than 10 Inner Quiet stacks",
-                Skills.ByregotsBlessing => "You have 0 Inner Quiet stacks",
-                Skills.TrainedEye => craft.CraftExpert ? "Craft is expert" : step.Index != 1 ? "You are not on the first step of the craft" : "Craft is not 10 or more levels lower than your current level",
-                Skills.Manipulation => "You haven't unlocked Manipulation",
-                Skills.CarefulObservation => craft.Specialist ? Crafting.DelineationCount() == 0 ? "You have run out of Delineations." : $"You already used Careful Observation 3 times" : "You are not a specialist",
-                Skills.HeartAndSoul => craft.Specialist ? Crafting.DelineationCount() == 0 ? "You have run out of Delineations." : "You don't have Heart & Soul available anymore for this craft" : "You are not a specialist",
-                Skills.TrainedPerfection => "You have already used Trained Perfection",
-                Skills.DaringTouch => "Hasty Touch did not succeed",
-                Skills.QuickInnovation => !craft.Specialist ? "You are not a specialist" : Crafting.DelineationCount() == 0 ? "You have run out of Delineations." : step.QuickInnoLeft == 0 ? "You don't have Quick Innovation available anymore for this craft" : step.InnovationLeft > 0 ? "You have an Innovation buff" : "",
-                Skills.MaterialMiracle => !craft.MissionHasMaterialMiracle ? "This craft cannot use Material Miracle" : step.MaterialMiracleActive ? "You already have Material Miracle active" : step.MaterialMiracleCharges == 0 ? "You have no more Material Miracle charges" : "",
-                Skills.SteadyHand => !craft.MissionHasSteadyHand ? "This craft cannot use Steady Hand" : step.SteadyHandCharges == 0 ? "You have no more Steady Hand charges" : "",
+                Skills.IntensiveSynthesis or Skills.PreciseTouch or Skills.TricksOfTrade => "当前状态并非高品质或最高品质，且未启用专心致志",
+                Skills.PrudentSynthesis or Skills.PrudentTouch => "当前具有俭约增益",
+                Skills.MuscleMemory or Skills.Reflect => "当前不是制作的第一步",
+                Skills.TrainedFinesse => "内静不足 10 层",
+                Skills.ByregotsBlessing => "内静为 0 层",
+                Skills.TrainedEye => craft.CraftExpert ? "这是专家配方" : step.Index != 1 ? "当前不是制作的第一步" : "配方等级未低于当前职业等级至少 10 级",
+                Skills.Manipulation => "尚未习得掌握",
+                Skills.CarefulObservation => craft.Specialist ? Crafting.DelineationCount() == 0 ? "制作专用图纸已耗尽。" : $"本次制作已使用 3 次设计变动" : "当前职业不是能工巧匠专家",
+                Skills.HeartAndSoul => craft.Specialist ? Crafting.DelineationCount() == 0 ? "制作专用图纸已耗尽。" : "本次制作已无法再次使用专心致志" : "当前职业不是能工巧匠专家",
+                Skills.TrainedPerfection => $"已使用过{Skills.TrainedPerfection.NameOfAction()}",
+                Skills.DaringTouch => "仓促失败",
+                Skills.QuickInnovation => !craft.Specialist ? "当前职业不是能工巧匠专家" : Crafting.DelineationCount() == 0 ? "制作专用图纸已耗尽。" : step.QuickInnoLeft == 0 ? "本次制作已无法再次使用快速改革" : step.InnovationLeft > 0 ? "当前具有改革增益" : "",
+                Skills.MaterialMiracle => !craft.MissionHasMaterialMiracle ? $"此配方无法使用{Skills.MaterialMiracle.NameOfAction()}" : step.MaterialMiracleActive ? $"{Skills.MaterialMiracle.NameOfAction()}已生效" : step.MaterialMiracleCharges == 0 ? $"{Skills.MaterialMiracle.NameOfAction()}可用次数已耗尽" : "",
+                Skills.SteadyHand => !craft.MissionHasSteadyHand ? $"此配方无法使用{Skills.SteadyHand.NameOfAction()}" : step.SteadyHandCharges == 0 ? $"{Skills.SteadyHand.NameOfAction()}可用次数已耗尽" : "",
             };
 
             if (step.RemainingCP < GetCPCost(step, action))
-                reason = "You have not enough CP.";
+                reason = "制作力不足。";
 
             return true;
         }

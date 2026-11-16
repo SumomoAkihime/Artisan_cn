@@ -183,9 +183,9 @@ namespace Artisan.IPC
         static void SetStopRequest(bool s)
         {
             if (s)
-                DuoLog.Information("Artisan has been requested to stop by an external plugin.");
+                DuoLog.Information("外部插件请求 Artisan 停止。");
             else
-                DuoLog.Information("Artisan has been requested to restart by an external plugin.");
+                DuoLog.Information("外部插件请求 Artisan 重新开始。");
 
             StopCraftingRequest = s;
         }
@@ -208,7 +208,7 @@ namespace Artisan.IPC
             }
             else
             {
-                throw new Exception("RecipeID not found.");
+                throw new Exception("未找到配方 ID。");
             }
         }
 
@@ -222,10 +222,20 @@ namespace Artisan.IPC
         /// Changes the solver for a given recipe.
         /// </summary>
         /// <param name="recipeId">The recipe ID</param>
-        /// <param name="solverName">Name of the solver as displayed in the UI. Note, if changing to a macro, you must include the "Macro: " part too.</param>
+        /// <param name="solverName">界面显示的求解器名称，也接受英文原版名称。宏名称须包含“宏 ”或原版 "Macro: " 前缀。</param>
         /// <param name="temporary">If you only want the change to work until the plugin is reloaded.</param>
         public static void ChangeSolver(uint recipeId, string solverName, bool temporary)
         {
+            // 保留英文原版 IPC 调用使用的求解器名称。
+            var requestedSolverName = solverName switch
+            {
+                "Expert Recipe Solver" => "专家配方求解器",
+                "Standard Recipe Solver" => "普通配方求解器",
+                "Progress Only Solver" => "仅提升进展求解器",
+                "Raphael Recipe Solver" => "Raphael 配方求解器",
+                _ when solverName?.StartsWith("Macro: ", StringComparison.Ordinal) == true => $"宏 {solverName[7..]}",
+                _ => solverName,
+            };
             var config = P.Config.RecipeConfigs.GetValueOrDefault(recipeId) ?? new();
             if (LuminaSheets.RecipeSheet.TryGetValue(recipeId, out var recipe))
             {
@@ -236,7 +246,7 @@ namespace Artisan.IPC
 
                 foreach (var solver in solvers)
                 {
-                    if (solver.Name == solverName)
+                    if (solver.Name == requestedSolverName)
                     {
                         if (temporary)
                         {
@@ -567,14 +577,14 @@ namespace Artisan.IPC
         public static void StartListById(int listId)
         {
             if (CraftingListUI.Processing)
-                throw new Exception("Unable to process list while already processing.");
+                throw new Exception("正在处理列表，无法开始其他列表。");
 
             var list = P.Config.NewCraftingLists.FirstOrDefault(x => x.ID == listId) ?? P.PremadeLists.PremadeCraftingLists.FirstOrDefault(x => x.ID == listId) ?? null;
             if (list == null)
-                throw new Exception("List ID does not exist.");
+                throw new Exception("该列表 ID 不存在。");
 
             if (Endurance.Enable)
-                throw new Exception("Cannot start list while Endurance is active. Please disable Endurance and try again.");
+                throw new Exception("连续制作正在运行，请先关闭后再开始列表。");
 
             CraftingListUI.selectedList = list;
             CraftingListUI.StartList();

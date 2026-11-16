@@ -77,9 +77,9 @@ namespace Artisan.CraftingLists
                     }
                 }
 
-                needToUpdate |= BuildOtherClassLists(PremadeCraftingLists, 1321, 1343, "Studium Deliveries");
-                needToUpdate |= BuildOtherClassLists(PremadeCraftingLists, 1113, 1135, "Crystarium Deliveries");
-                needToUpdate |= BuildOtherClassLists(PremadeCraftingLists, 1465, 1487, "Wachu Deliveries");
+                needToUpdate |= BuildOtherClassLists(PremadeCraftingLists, 1321, 1343, "魔法大学交易");
+                needToUpdate |= BuildOtherClassLists(PremadeCraftingLists, 1113, 1135, "水晶都工艺馆交易");
+                needToUpdate |= BuildOtherClassLists(PremadeCraftingLists, 1465, 1487, "瓦丘梅奇梅奇万货街交易");
 
                 int premadeCountBefore = PremadeCraftingLists.Count;
                 RelicToolPremadeLists.EnsureBuilt(PremadeCraftingLists);

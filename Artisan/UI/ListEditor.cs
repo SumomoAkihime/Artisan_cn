@@ -92,7 +92,7 @@ internal class ListEditor : Window, IDisposable
     public bool loading;
 
     public ListEditor(NewCraftingList list)
-        : base($"List Editor###{list.ID}")
+        : base($"列表编辑器###{list.ID}")
     {
         SelectedList = list;
         RecipeSelector = new RecipeSelector(SelectedList);
@@ -189,12 +189,12 @@ internal class ListEditor : Window, IDisposable
     {
         try
         {
-            var btn = ImGuiHelpers.GetButtonSize("Begin Crafting List");
+            var btn = ImGuiHelpers.GetButtonSize("开始制作列表");
 
             if (Endurance.Enable || CraftingListUI.Processing)
                 ImGui.BeginDisabled();
 
-            if (ImGui.Button("Begin Crafting List"))
+            if (ImGui.Button("开始制作列表"))
             {
                 CraftingListUI.selectedList = this.SelectedList;
                 CraftingListUI.StartList();
@@ -205,15 +205,15 @@ internal class ListEditor : Window, IDisposable
                 ImGui.EndDisabled();
 
             ImGui.SameLine();
-            var export = ImGuiHelpers.GetButtonSize("Export List");
+            var export = ImGuiHelpers.GetButtonSize("导出列表");
 
-            if (ImGui.Button("Export List"))
+            if (ImGui.Button("导出列表"))
             {
                 ImGui.SetClipboardText(JsonConvert.SerializeObject(this.SelectedList));
-                Notify.Success("List exported to clipboard.");
+                Notify.Success("列表已导出到剪贴板。");
             }
 
-            var restock = ImGuiHelpers.GetButtonSize("Restock From Retainers");
+            var restock = ImGuiHelpers.GetButtonSize("从雇员处补充材料");
             if (RetainerInfo.ATools)
             {
                 ImGui.SameLine();
@@ -221,13 +221,13 @@ internal class ListEditor : Window, IDisposable
                 if (Endurance.Enable || CraftingListUI.Processing)
                     ImGui.BeginDisabled();
 
-                if (ImGui.Button($"Restock From Retainers"))
+                if (ImGui.Button($"从雇员处补充材料"))
                 {
                     Task.Run(() => RetainerInfo.RestockFromRetainers(SelectedList));
                 }
 
                 ImGui.SameLine();
-                if (ImGui.Checkbox("Only Restock Non-Crafted Items", ref SelectedList.OnlyRestockNonCrafted))
+                if (ImGui.Checkbox("仅补充无法制作的材料", ref SelectedList.OnlyRestockNonCrafted))
                     P.Config.Save();
 
                 if (Endurance.Enable || CraftingListUI.Processing)
@@ -238,24 +238,24 @@ internal class ListEditor : Window, IDisposable
                 ImGui.SameLine();
 
                 if (!RetainerInfo.AToolsInstalled)
-                    ImGuiEx.Text(ImGuiColors.DalamudYellow, $"Please install Allagan Tools for retainer features.");
+                    ImGuiEx.Text(ImGuiColors.DalamudYellow, $"请安装 Allagan Tools 以使用雇员功能。");
 
                 if (RetainerInfo.AToolsInstalled && !RetainerInfo.AToolsEnabled)
-                    ImGuiEx.Text(ImGuiColors.DalamudYellow, $"Please enable Allagan Tools for retainer features.");
+                    ImGuiEx.Text(ImGuiColors.DalamudYellow, $"请启用 Allagan Tools 以使用雇员功能。");
 
                 if (RetainerInfo.AToolsEnabled)
-                    ImGuiEx.Text(ImGuiColors.DalamudYellow, $"You have turned off Allagan Tools integration.");
+                    ImGuiEx.Text(ImGuiColors.DalamudYellow, $"你已关闭 Allagan Tools 联动。");
             }
 
             if (ImGui.BeginTabBar("CraftingListEditor", ImGuiTabBarFlags.None))
             {
-                if (ImGui.BeginTabItem("Recipes"))
+                if (ImGui.BeginTabItem("配方"))
                 {
                     DrawRecipes();
                     ImGui.EndTabItem();
                 }
 
-                if (ImGui.BeginTabItem("Ingredients"))
+                if (ImGui.BeginTabItem("材料"))
                 {
                     if (NeedsToRefreshTable)
                     {
@@ -267,7 +267,7 @@ internal class ListEditor : Window, IDisposable
                     ImGui.EndTabItem();
                 }
 
-                if (ImGui.BeginTabItem("List Settings"))
+                if (ImGui.BeginTabItem("列表设置"))
                 {
                     DrawListSettings();
                     ImGui.EndTabItem();
@@ -275,7 +275,7 @@ internal class ListEditor : Window, IDisposable
 
                 if (!SelectedList.IsPremade)
                 {
-                    if (ImGui.BeginTabItem("Copy From Other List"))
+                    if (ImGui.BeginTabItem("从其他列表复制"))
                     {
                         DrawCopyFromList();
                         ImGui.EndTabItem();
@@ -291,10 +291,10 @@ internal class ListEditor : Window, IDisposable
 
     private void DrawCopyFromList()
     {
-        ImGuiEx.TextWrapped($"Select List");
+        ImGuiEx.TextWrapped($"选择列表");
         if (ImGui.BeginTabBar($"##CopyListSelector"))
         {
-            if (ImGui.BeginTabItem("User Lists##SelectorUserLists"))
+            if (ImGui.BeginTabItem("用户列表##SelectorUserLists"))
             {
                 ImGuiEx.SetNextItemFullWidth();
                 if (ImGui.BeginCombo("###ListCopyComboUser", copyList is null ? "" : copyList.Name))
@@ -316,7 +316,7 @@ internal class ListEditor : Window, IDisposable
 
                 ImGui.EndTabItem();
             }
-            if (ImGui.BeginTabItem("Premade Lists##SelectorPremadeLists"))
+            if (ImGui.BeginTabItem("预设列表##SelectorPremadeLists"))
             {
                 ImGuiEx.SetNextItemFullWidth();
                 if (ImGui.BeginCombo("###ListCopyComboPremade", copyList is null ? "" : copyList.Name))
@@ -344,7 +344,7 @@ internal class ListEditor : Window, IDisposable
 
         if (copyList != null)
         {
-            ImGui.Text($"This will copy:");
+            ImGui.Text($"将复制以下物品");
             ImGui.Indent();
             if (ImGui.BeginListBox("###ItemList", new(ImGui.GetContentRegionAvail().X, ImGui.GetContentRegionAvail().Y - 30f)))
             {
@@ -356,7 +356,7 @@ internal class ListEditor : Window, IDisposable
                 ImGui.EndListBox();
             }
             ImGui.Unindent();
-            if (ImGui.Button($"Copy Items"))
+            if (ImGui.Button($"复制物品"))
             {
                 foreach (var recipe in copyList.Recipes)
                 {
@@ -367,7 +367,7 @@ internal class ListEditor : Window, IDisposable
                     else
                         SelectedList.Recipes.Add(new ListItem() { Quantity = recipe.Quantity, ID = recipe.ID });
                 }
-                Notify.Success($"All items copied from {copyList.Name} to {SelectedList.Name}.");
+                Notify.Success($"已将 {copyList.Name} 的全部物品复制到 {SelectedList.Name}。");
                 RecipeSelector.Items = SelectedList.Recipes.Distinct().ToList();
                 RefreshTable(null, true);
                 P.Config.Save();
@@ -380,11 +380,11 @@ internal class ListEditor : Window, IDisposable
         int colCount = RetainerInfo.ATools ? 4 : 3;
         if (ImGui.BeginTable("###SubTableRecipeData", colCount, ImGuiTableFlags.Borders))
         {
-            ImGui.TableSetupColumn("Ingredient", ImGuiTableColumnFlags.WidthFixed);
-            ImGui.TableSetupColumn("Required", ImGuiTableColumnFlags.WidthFixed);
-            ImGui.TableSetupColumn("Inventory", ImGuiTableColumnFlags.WidthFixed);
+            ImGui.TableSetupColumn("材料", ImGuiTableColumnFlags.WidthFixed);
+            ImGui.TableSetupColumn("所需数量", ImGuiTableColumnFlags.WidthFixed);
+            ImGui.TableSetupColumn("背包", ImGuiTableColumnFlags.WidthFixed);
             if (RetainerInfo.ATools)
-                ImGui.TableSetupColumn("Retainers", ImGuiTableColumnFlags.WidthFixed);
+                ImGui.TableSetupColumn("雇员", ImGuiTableColumnFlags.WidthFixed);
             ImGui.TableHeadersRow();
 
             if (subtableList.Count == 0)
@@ -465,7 +465,7 @@ internal class ListEditor : Window, IDisposable
         }
 
         ImGui.SameLine();
-        ImGui.TextWrapped("Show only recipes you have materials for (toggle to refresh)");
+        ImGui.TextWrapped("仅显示材料充足的配方（重新切换以刷新）");
 
         if (P.Config.ShowOnlyCraftable && RetainerInfo.ATools)
         {
@@ -481,14 +481,14 @@ internal class ListEditor : Window, IDisposable
             }
 
             ImGui.SameLine();
-            ImGui.TextWrapped("Include Retainers");
+            ImGui.TextWrapped("计入雇员库存");
         }
 
         var preview = SelectedRecipe is null
                           ? string.Empty
                           : $"{SelectedRecipe!.Value.ItemResult.Value.Name.ToDalamudString().ToString()} ({LuminaSheets.ClassJobSheet[SelectedRecipe!.Value.CraftType.RowId + 8].Abbreviation.ToString()})";
 
-        if (ImGui.BeginCombo("Select Recipe", preview))
+        if (ImGui.BeginCombo("选择配方", preview))
         {
             DrawRecipeList();
 
@@ -497,19 +497,19 @@ internal class ListEditor : Window, IDisposable
 
         if (SelectedRecipe! != null)
         {
-            if (ImGui.CollapsingHeader("Recipe Information")) DrawRecipeOptions();
+            if (ImGui.CollapsingHeader("配方信息")) DrawRecipeOptions();
             if (SelectedRecipeRawIngredients.Count == 0)
                 CraftingListHelpers.AddRecipeIngredientsToList(SelectedRecipe!, ref SelectedRecipeRawIngredients);
 
-            if (ImGui.CollapsingHeader("Raw Ingredients"))
+            if (ImGui.CollapsingHeader("基础材料"))
             {
-                ImGui.Text("Raw Ingredients Required");
+                ImGui.Text("所需基础材料");
                 DrawRecipeSubTable();
             }
 
             ImGui.Spacing();
             ImGui.PushItemWidth(ImGui.GetContentRegionAvail().Length() / 2f);
-            ImGui.TextWrapped("Number of times to add");
+            ImGui.TextWrapped("添加次数");
             ImGui.SameLine();
             ImGui.InputInt("###TimesToAdd", ref timesToAdd, 1, 5);
             ImGui.PushItemWidth(-1f);
@@ -517,13 +517,13 @@ internal class ListEditor : Window, IDisposable
             if (timesToAdd < 1)
                 ImGui.BeginDisabled();
 
-            if (ImGui.Button("Add to List", new Vector2(ImGui.GetContentRegionAvail().X / 2, 30)))
+            if (ImGui.Button("添加到列表", new Vector2(ImGui.GetContentRegionAvail().X / 2, 30)))
             {
                 AddToList(SelectedRecipe!.Value, false, true);
             }
 
             ImGui.SameLine();
-            if (ImGui.Button("Add to List (with all sub-crafts)", new Vector2(ImGui.GetContentRegionAvail().X, 30)))
+            if (ImGui.Button("添加到列表（含所有中间素材）", new Vector2(ImGui.GetContentRegionAvail().X, 30)))
             {
                 AddToList(SelectedRecipe!.Value, true, true);
             }
@@ -533,48 +533,48 @@ internal class ListEditor : Window, IDisposable
 
 
         }
-        if (ImGui.Checkbox("Adjust all sub-crafts after changing quantities", ref SelectedList.TidyAfter))
+        if (ImGui.Checkbox("数量变更后调整所有中间素材", ref SelectedList.TidyAfter))
             P.Config.Save();
 
-        ImGuiComponents.HelpMarker("This has been reworked! Having this enabled will adjust all quantities in your list rather than just removing unrequired crafts. It will now also add more crafts where required. It will also sort the list afterwards to make sure it's crafting in the right order in case you have removed items.\n\n" +
-            "Quick disclaimer: This will treat whatever item you have selected as a \"Final Craft\" and only adjust sub-crafts required for that item, and not anything this item may be used for e.g changing lumber won't update crafts that use that lumber.");
+        ImGuiComponents.HelpMarker("启用后，将按需求调整列表中的数量，补齐缺少的制作项，并重新排序，确保移除物品后仍能按正确顺序制作。\n\n" +
+            "当前选中物品会被视为最终成品，只调整其所需的中间素材。例如修改木材数量时，使用该木材的其他成品数量不会随之调整。");
         ImGui.Separator();
 
-        if (ImGui.Button($"Sort"))
+        if (ImGui.Button($"排序"))
         {
             SelectedList.SortList();
             RecipeSelector.Items = SelectedList.Recipes.Distinct().ToList();
         }
         if (ImGui.IsItemHovered())
         {
-            ImGuiEx.Tooltip($"This will sort your list by recipe depth, then difficulty. Recipe depth is defined by how many of the ingredients depend on other recipes on the list.\n\n" +
-                $"For example: {LuminaSheets.RecipeSheet[35508].ItemResult.Value.Name.ToDalamudString()} requires {LuminaSheets.ItemSheet[36186].Name}, which in turn requires {LuminaSheets.ItemSheet[36189].Name}, giving this recipe a depth of 3 if all these items are on the list.\n" +
-                $"Items that do not have other recipe dependencies have a depth of 1, so go to the top of the list, e.g {LuminaSheets.RecipeSheet[5299].ItemResult.Value.Name.ToDalamudString()}\n\n" +
-                $"Finally, this is sorted by the in-game difficulty of the crafts, hopefully grouping together similar crafts.");
+            ImGuiEx.Tooltip($"按配方依赖深度和难度对列表排序。依赖深度取决于所需材料对列表中其他配方的依赖层数。\n\n" +
+                $"例如 {LuminaSheets.RecipeSheet[35508].ItemResult.Value.Name.ToDalamudString()} 需要 {LuminaSheets.ItemSheet[36186].Name}，后者又需要 {LuminaSheets.ItemSheet[36189].Name}。三者都在列表中时，前者的依赖深度为 3。\n" +
+                $"不依赖其他配方的物品深度为 1，会排到列表顶部，例如 {LuminaSheets.RecipeSheet[5299].ItemResult.Value.Name.ToDalamudString()}。\n\n" +
+                $"同一深度内再按游戏中的配方难度排序，使相似配方尽量排在一起。");
         }
 
         ImGui.SameLine();
-        if (ImGui.Button($"Toggle"))
+        if (ImGui.Button($"切换启用状态"))
         {
             ToggleList();
         }
         if (ImGui.IsItemHovered())
         {
-            ImGuiEx.Tooltip("This will toggle all items in this list between being skipped and being enabled.");
+            ImGuiEx.Tooltip("切换列表中所有物品的跳过或启用状态。");
         }
 
         Task.Run(() =>
         {
             listTime = CraftingListUI.GetListTimer(SelectedList);
         });
-        string duration = listTime == TimeSpan.Zero ? "Unknown" : string.Format("{0:D2}d {1:D2}h {2:D2}m {3:D2}s", listTime.Days, listTime.Hours, listTime.Minutes, listTime.Seconds);
+        string duration = listTime == TimeSpan.Zero ? "未知" : string.Format("{0:D2}天 {1:D2}小时 {2:D2}分 {3:D2}秒", listTime.Days, listTime.Hours, listTime.Minutes, listTime.Seconds);
         ImGui.SameLine();
-        ImGui.Text($"Approximate List Time: {duration}");
+        ImGui.Text($"预计列表用时 {duration}");
 
         if (loading)
         {
             ImGui.SameLine();
-            ImGuiEx.LineCentered(() => ImGuiEx.TextUnderlined(GradientColor.Get(ImGuiColors.DalamudWhite, ImGuiColors.DalamudYellow, 200), "REFRESHING LIST QUANTITIES"));
+            ImGuiEx.LineCentered(() => ImGuiEx.TextUnderlined(GradientColor.Get(ImGuiColors.DalamudWhite, ImGuiColors.DalamudYellow, 200), "正在刷新列表数量"));
         }
 
     }
@@ -587,7 +587,7 @@ internal class ListEditor : Window, IDisposable
         if (withSubcrafts)
             CraftingListUI.AddAllSubcrafts(r, SelectedList, 1, timesToAdd);
 
-        Svc.Log.Debug($"Adding: {r.ItemResult.Value.Name.ToDalamudString().ToString()} {timesToAdd} times");
+        Svc.Log.Debug($"正在添加 {r.ItemResult.Value.Name.ToDalamudString().ToString()}，共 {timesToAdd} 次");
         if (SelectedList.Recipes.Any(x => x.ID == r.RowId))
         {
             SelectedList.Recipes.First(x => x.ID == r.RowId).Quantity += timesToAdd;
@@ -690,12 +690,12 @@ internal class ListEditor : Window, IDisposable
         if (P.Config.ShowOnlyCraftable && !RetainerInfo.CacheBuilt)
         {
             if (RetainerInfo.ATools)
-                ImGui.TextWrapped($"Building Retainer Cache: {(RetainerInfo.RetainerData.Values.Any() ? RetainerInfo.RetainerData.FirstOrDefault().Value.Count : "0")}/{LuminaSheets.RecipeSheet!.Select(x => x.Value).SelectMany(x => x.Ingredients()).Where(x => x.Item.RowId != 0 && x.Amount > 0).DistinctBy(x => x.Item.RowId).Count()}");
-            ImGui.TextWrapped($"Building Craftable Items List: {CraftingListUI.CraftableItems.Count}/{LuminaSheets.RecipeSheet.Count}");
+                ImGui.TextWrapped($"正在建立雇员缓存 {(RetainerInfo.RetainerData.Values.Any() ? RetainerInfo.RetainerData.FirstOrDefault().Value.Count : "0")}/{LuminaSheets.RecipeSheet!.Select(x => x.Value).SelectMany(x => x.Ingredients()).Where(x => x.Item.RowId != 0 && x.Amount > 0).DistinctBy(x => x.Item.RowId).Count()}");
+            ImGui.TextWrapped($"正在建立可制作物品列表 {CraftingListUI.CraftableItems.Count}/{LuminaSheets.RecipeSheet.Count}");
             ImGui.Spacing();
         }
 
-        ImGui.Text("Search");
+        ImGui.Text("搜索");
         ImGui.SameLine();
         ImGui.InputText("###RecipeSearch", ref Search, 150);
         if (ImGui.Selectable(string.Empty, SelectedRecipe == null))
@@ -711,7 +711,7 @@ internal class ListEditor : Window, IDisposable
 
         recipes = recipes.Where(x => IsValidRecipe(x));
 
-        if (Search.Length > 0 && ImGui.Selectable("Add all visible"))
+        if (Search.Length > 0 && ImGui.Selectable("添加全部可见物品"))
         {
             Task.Run(() =>
             {
@@ -722,7 +722,7 @@ internal class ListEditor : Window, IDisposable
             }).ContinueWith(_ => { RefreshTable(null, true); P.Config.Save(); });
         }
 
-        if (Search.Length > 0 && ImGui.Selectable("Add all visible (with sub-crafts)"))
+        if (Search.Length > 0 && ImGui.Selectable("添加全部可见物品（含中间素材）"))
         {
             Task.Run(() =>
             {
@@ -795,7 +795,7 @@ internal class ListEditor : Window, IDisposable
         {
             List<uint> craftingJobs = LuminaSheets.RecipeSheet.Values.Where(x => x.ItemResult.Value.Name.ToDalamudString().ToString() == SelectedRecipe!.Value.ItemResult.Value.Name.ToDalamudString().ToString()).Select(x => x.CraftType.Value.RowId + 8).ToList();
             string[]? jobstrings = LuminaSheets.ClassJobSheet.Values.Where(x => craftingJobs.Any(y => y == x.RowId)).Select(x => x.Abbreviation.ToString()).ToArray();
-            ImGui.Text($"Crafted by: {string.Join(", ", jobstrings)}");
+            ImGui.Text($"制作职业 {string.Join(", ", jobstrings)}");
         }
 
         var ItemsRequired = SelectedRecipe!.Value.Ingredients();
@@ -803,13 +803,13 @@ internal class ListEditor : Window, IDisposable
         int numRows = RetainerInfo.ATools ? 6 : 5;
         if (ImGui.BeginTable("###RecipeTable", numRows, ImGuiTableFlags.Borders))
         {
-            ImGui.TableSetupColumn("Ingredient", ImGuiTableColumnFlags.WidthFixed);
-            ImGui.TableSetupColumn("Required", ImGuiTableColumnFlags.WidthFixed);
-            ImGui.TableSetupColumn("Inventory", ImGuiTableColumnFlags.WidthFixed);
+            ImGui.TableSetupColumn("材料", ImGuiTableColumnFlags.WidthFixed);
+            ImGui.TableSetupColumn("所需数量", ImGuiTableColumnFlags.WidthFixed);
+            ImGui.TableSetupColumn("背包", ImGuiTableColumnFlags.WidthFixed);
             if (RetainerInfo.ATools)
-                ImGui.TableSetupColumn("Retainers", ImGuiTableColumnFlags.WidthFixed);
-            ImGui.TableSetupColumn("Method", ImGuiTableColumnFlags.WidthFixed);
-            ImGui.TableSetupColumn("Source", ImGuiTableColumnFlags.WidthFixed);
+                ImGui.TableSetupColumn("雇员", ImGuiTableColumnFlags.WidthFixed);
+            ImGui.TableSetupColumn("获取方式", ImGuiTableColumnFlags.WidthFixed);
+            ImGui.TableSetupColumn("来源", ImGuiTableColumnFlags.WidthFixed);
             ImGui.TableHeadersRow();
             try
             {
@@ -854,14 +854,14 @@ internal class ListEditor : Window, IDisposable
 
                     if (ingredientRecipe is not null)
                     {
-                        if (ImGui.Button($"Crafted###search{ingredientRecipe.Value.RowId}"))
+                        if (ImGui.Button($"制作###search{ingredientRecipe.Value.RowId}"))
                         {
                             SelectedRecipe = ingredientRecipe;
                         }
                     }
                     else
                     {
-                        ImGui.Text("Gathered");
+                        ImGui.Text("采集");
                     }
 
                     ImGui.TableNextColumn();
@@ -944,7 +944,7 @@ internal class ListEditor : Window, IDisposable
             }
             else
             {
-                ImGui.Text($"Please add items to your list to populate the ingredients tab.");
+                ImGui.Text($"请先向列表添加物品，以显示材料页面。");
             }
         }
     }
@@ -952,7 +952,7 @@ internal class ListEditor : Window, IDisposable
     {
         if (Table == null && RegenerateTask.IsCompleted)
         {
-            if (ImGui.Button($"Something went wrong creating the table. Try again?"))
+            if (ImGui.Button($"创建材料表失败，请重试。"))
             {
                 RefreshTable(null, true);
             }
@@ -960,7 +960,7 @@ internal class ListEditor : Window, IDisposable
         }
         if (Table == null)
         {
-            ImGui.TextUnformatted($"Ingredient table is still populating. Please wait.");
+            ImGui.TextUnformatted($"正在填充材料表，请稍候。");
             var a = IngredientHelper.CurrentIngredient;
             var b = IngredientHelper.MaxIngredient;
             var progress = b == 0 ? 0 : (float)a / b;
@@ -982,18 +982,18 @@ internal class ListEditor : Window, IDisposable
             Svc.Log.Debug($"[IngredientTable] Slow frame: {frameTimer.ElapsedMilliseconds} ms for {Table.ListItems.Count} items");
         ImGui.EndChild();
 
-        ImGui.Checkbox($"Only show HQ crafts", ref HQSubcraftsOnly);
+        ImGui.Checkbox($"仅显示可制作 HQ 的配方", ref HQSubcraftsOnly);
 
-        ImGuiComponents.HelpMarker($"For ingredients that can be crafted, this will only show inventory{(RetainerInfo.ATools ? " and retainer" : "")} counts that are HQ.");
+        ImGuiComponents.HelpMarker($"对于可制作的材料，仅统计背包{(RetainerInfo.ATools ? "和雇员" : "")}中的 HQ 数量。");
 
         ImGui.SameLine();
-        ImGui.Checkbox("Enable Colour Validation", ref ColourValidation);
+        ImGui.Checkbox("启用颜色标记", ref ColourValidation);
 
         ImGui.SameLine();
 
         if (ImGui.GetIO().KeyShift)
         {
-            if (ImGui.Button($"Export Required Ingredients as Plain Text"))
+            if (ImGui.Button($"将全部所需材料导出为纯文本"))
             {
                 StringBuilder sb = new();
                 foreach (var item in Table.ListItems.Where(x => x.Required > 0))
@@ -1004,17 +1004,17 @@ internal class ListEditor : Window, IDisposable
                 if (!string.IsNullOrEmpty(sb.ToString()))
                 {
                     ImGui.SetClipboardText(sb.ToString());
-                    Notify.Success($"Required items copied to clipboard.");
+                    Notify.Success($"所需材料已复制到剪贴板。");
                 }
                 else
                 {
-                    Notify.Error($"No items required to be copied.");
+                    Notify.Error($"没有需要复制的材料。");
                 }
             }
         }
         else
         {
-            if (ImGui.Button($"Export Remaining Ingredients as Plain Text"))
+            if (ImGui.Button($"将仍需材料导出为纯文本"))
             {
                 StringBuilder sb = new();
                 foreach (var item in Table.ListItems.Where(x => x.Remaining > 0))
@@ -1025,17 +1025,17 @@ internal class ListEditor : Window, IDisposable
                 if (!string.IsNullOrEmpty(sb.ToString()))
                 {
                     ImGui.SetClipboardText(sb.ToString());
-                    Notify.Success($"Remaining items copied to clipboard.");
+                    Notify.Success($"仍需材料已复制到剪贴板。");
                 }
                 else
                 {
-                    Notify.Error($"No items remaining to be copied.");
+                    Notify.Error($"没有仍需补充的材料。");
                 }
             }
 
             if (ImGui.IsItemHovered())
             {
-                ImGuiEx.Tooltip($"Hold shift to change from remaining to required.");
+                ImGuiEx.Tooltip($"按住 Shift 可切换为导出全部所需材料。");
             }
 
         }
@@ -1043,7 +1043,7 @@ internal class ListEditor : Window, IDisposable
         if (GatherChill.IsEnabled())
         {
             ImGui.SameLine();
-            if (ImGui.Button("Send Remaining to Gather & Chill"))
+            if (ImGui.Button("将仍需材料发送到 Gather & Chill"))
             {
                 var items = Table.ListItems
                     .Where(x => x.Remaining > 0 && !x.Sources.Contains(1) && !Feesh.IsFish(x.Data.RowId) && GatherChill.CanGather(x.Data.RowId))
@@ -1053,26 +1053,26 @@ internal class ListEditor : Window, IDisposable
                 if (items.Length > 0)
                 {
                     var added = GatherChill.OverwriteGatherList(items);
-                    Notify.Success($"Sent {added} items to Gather & Chill.");
+                    Notify.Success($"已向 Gather & Chill 发送 {added} 种物品。");
                     if (added > 0)
                         GatherChill.OpenWindow();
                 }
                 else
                 {
-                    Notify.Error($"No remaining items that Gather & Chill can gather.");
+                    Notify.Error($"剩余材料中没有 Gather & Chill 可采集的物品。");
                 }
             }
 
             if (ImGui.IsItemHovered())
             {
-                ImGuiEx.Tooltip($"Replaces Gather & Chill's gather list with all remaining gatherable ingredients.");
+                ImGuiEx.Tooltip($"用所有仍需的可采集材料替换 Gather & Chill 的采集列表。");
             }
         }
 
         if (Feesh.IsEnabled())
         {
             ImGui.SameLine();
-            if (ImGui.Button("Send Remaining to Feesh"))
+            if (ImGui.Button("将仍需鱼类发送到 Feesh"))
             {
                 var items = Table.ListItems
                     .Where(x => x.Remaining > 0 && !x.Sources.Contains(1) && Feesh.CanFish(x.Data.RowId))
@@ -1080,21 +1080,21 @@ internal class ListEditor : Window, IDisposable
                     .ToArray();
 
                 if (items.Length == 0)
-                    Notify.Error($"No remaining fish that Feesh can catch.");
+                    Notify.Error($"剩余材料中没有 Feesh 可钓的鱼类。");
                 else if (Feesh.CatchList(items))
-                    Notify.Success($"Feesh is catching {items.Length} fish.");
+                    Notify.Success($"Feesh 正在钓取 {items.Length} 种鱼类。");
                 else
-                    Notify.Error($"Feesh could not start catching. Its log says why.");
+                    Notify.Error($"Feesh 无法开始钓鱼，原因请查看其日志。");
             }
 
             if (ImGui.IsItemHovered())
             {
-                ImGuiEx.Tooltip($"Has Feesh catch all remaining fish. They are kept safe from Feesh's bag cleaning until this list is finished or deleted.");
+                ImGuiEx.Tooltip($"让 Feesh 钓取所有仍需的鱼类。在列表完成或删除前，这些鱼会受到保护，避免被 Feesh 的背包清理功能处理。");
             }
         }
 
         ImGui.SameLine();
-        if (ImGui.Button("Need Help?"))
+        if (ImGui.Button("需要帮助？"))
             ImGui.OpenPopup("HelpPopup");
 
         if (ColourValidation)
@@ -1106,7 +1106,7 @@ internal class ListEditor : Window, IDisposable
             ImGui.PopStyleColor();
             ImGui.SameLine();
             ImGui.SetCursorPosX(ImGui.GetCursorPosX() - 7);
-            ImGui.Text($" - Inventory has all required items {(SelectedList.SkipIfEnough && SelectedList.SkipLiteral ? "" : "or is not required due to owning crafted materials using this ingredient")}");
+            ImGui.Text($" - 背包中已有全部所需物品{(SelectedList.SkipIfEnough && SelectedList.SkipLiteral ? "" : "，或已有使用该材料制成的物品，因此无需补充")}");
 
             if (RetainerInfo.ATools)
             {
@@ -1117,7 +1117,7 @@ internal class ListEditor : Window, IDisposable
                 ImGui.PopStyleColor();
                 ImGui.SameLine();
                 ImGui.SetCursorPosX(ImGui.GetCursorPosX() - 7);
-                ImGui.Text($" - Combination of Retainer & Inventory has all required items");
+                ImGui.Text($" - 背包和雇员合计已有全部所需物品");
             }
 
             ImGui.PushStyleColor(ImGuiCol.Button, ImGuiColors.ParsedBlue);
@@ -1127,7 +1127,7 @@ internal class ListEditor : Window, IDisposable
             ImGui.PopStyleColor();
             ImGui.SameLine();
             ImGui.SetCursorPosX(ImGui.GetCursorPosX() - 7);
-            ImGui.Text($" - Combination of Inventory & Craftable has all required items.");
+            ImGui.Text($" - 背包库存加上可制作数量已满足需求。");
         }
 
 
@@ -1141,18 +1141,18 @@ internal class ListEditor : Window, IDisposable
         if (!popup)
             return;
 
-        ImGui.TextWrapped($"This ingredients table shows you everything needed to craft the items on your list. The basic functionality of the table shows you information such as how many of an ingredient is in your inventory, sources of an ingredient, if it has a zone it can be gathered in etc.");
+        ImGui.TextWrapped($"材料表显示制作列表所需的全部材料，包括背包数量、材料来源以及可采集区域等信息。");
         ImGui.Dummy(new Vector2(0));
-        ImGui.BulletText($"You can click on the column headers to filter the results, either through typing or on a pre-determined filter.");
-        ImGui.BulletText($"Right clicking on a header will allow you to show/hide different columns or resize columns.");
-        ImGui.BulletText($"Right clicking on an ingredient name opens a context menu with further options.");
-        ImGui.BulletText($"Clicking and dragging on the space on the headers between columns (as shown by it lighting up) allows you to re-order the columns.");
-        ImGui.BulletText($"Don't see any items? Check the table headers for a red heading. This indicates this column is being filtered on. Right clicking the header will clear the filter.");
-        ImGui.BulletText($"You can extend the functionality of the table by installing the following plugins:\n- Allagan Tools (Enables all retainer features)\n- Item Vendor Lookup\n- Gatherbuddy\n- Gather & Chill (Gather items or add them to its gather list)\n- WahTools (Catch fish with Feesh)\n- Monster Loot Hunter");
-        ImGui.BulletText($"Tip: Filter on \"Remaining Needed\" and \"Sources\" when gathering to help filter on items missing, along with sorting by gathered zone\nto help reduce travel times.");
+        ImGui.BulletText($"点击列标题，可通过输入文字或预设条件筛选结果。");
+        ImGui.BulletText($"右键点击列标题，可显示、隐藏列或调整列宽。");
+        ImGui.BulletText($"右键点击材料名称，可打开更多操作菜单。");
+        ImGui.BulletText($"拖动列标题之间高亮的区域，可调整列顺序。");
+        ImGui.BulletText($"如果看不到物品，请检查是否有红色列标题，它表示该列已启用筛选。右键点击标题可清除筛选。");
+        ImGui.BulletText($"安装以下插件可扩展材料表功能。\n- Allagan Tools（启用全部雇员功能）\n- Item Vendor Lookup\n- Gatherbuddy\n- Gather & Chill（采集物品或添加到采集列表）\n- WahTools（通过 Feesh 钓鱼）\n- Monster Loot Hunter");
+        ImGui.BulletText($"采集时可按“仍需数量”和“来源”筛选缺少的物品，再按采集区域排序，以减少移动时间。");
 
         ImGui.SetCursorPosY(windowSize.Y - ImGui.GetFrameHeight() - ImGui.GetStyle().WindowPadding.Y);
-        if (ImGui.Button("Close Help", -Vector2.UnitX))
+        if (ImGui.Button("关闭帮助", -Vector2.UnitX))
             ImGui.CloseCurrentPopup();
     }
 
@@ -1160,25 +1160,25 @@ internal class ListEditor : Window, IDisposable
     {
         ImGui.BeginChild("ListSettings", ImGui.GetContentRegionAvail(), false);
         var skipIfEnough = SelectedList.SkipIfEnough;
-        if (ImGui.Checkbox("Skip Crafting Unnecessary Materials", ref skipIfEnough))
+        if (ImGui.Checkbox("跳过无需制作的材料", ref skipIfEnough))
         {
             SelectedList.SkipIfEnough = skipIfEnough;
             P.Config.Save();
         }
-        ImGuiComponents.HelpMarker($"Will skip crafting any unnecessary materials required for your list.");
+        ImGuiComponents.HelpMarker($"跳过列表中无需继续制作的材料。");
 
         if (skipIfEnough)
         {
             ImGui.Indent();
-            if (ImGui.Checkbox("Skip Up To List Amount", ref SelectedList.SkipLiteral))
+            if (ImGui.Checkbox("仅按列表目标数量判断是否跳过", ref SelectedList.SkipLiteral))
             {
                 P.Config.Save();
             }
 
-            ImGuiComponents.HelpMarker("Will continue to craft materials whilst your inventory has less of a material up to the amount the list would craft if starting from zero.\n\n" +
-                "[Recipe Amount Result] x [Number of Crafts] is less than [Inventory Amount].\n\n" +
-                "Use this when crafting materials for items not on your list (eg FC workshop projects)\n\n" +
-                "This will also adjust the ingredient table's remaining column and colour validation to exclude checking for crafted items the ingredient may be used in.");
+            ImGuiComponents.HelpMarker("当背包数量不足时，继续制作到列表从零开始制作所能得到的总数量。\n\n" +
+                "判断方式为 [单次产出数量] × [制作次数] 与 [背包数量] 比较。\n\n" +
+                "适合为列表之外的项目准备材料，例如部队工房工程。\n\n" +
+                "材料表的“仍需数量”和颜色标记也会按此方式计算，不再考虑该材料可用于制作的成品库存。");
             ImGui.Unindent();
         }
 
@@ -1186,7 +1186,7 @@ internal class ListEditor : Window, IDisposable
             ImGui.BeginDisabled();
 
         var materia = SelectedList.Materia;
-        if (ImGui.Checkbox("Automatically Extract Materia", ref materia))
+        if (ImGui.Checkbox("自动精制魔晶石", ref materia))
         {
             SelectedList.Materia = materia;
             P.Config.Save();
@@ -1196,19 +1196,19 @@ internal class ListEditor : Window, IDisposable
         {
             ImGui.EndDisabled();
 
-            ImGuiComponents.HelpMarker("This character has not unlocked materia extraction. This setting will be ignored.");
+            ImGuiComponents.HelpMarker("当前角色尚未解锁魔晶石精制，将忽略此设置。");
         }
         else
-            ImGuiComponents.HelpMarker("Will automatically extract materia from any equipped gear once it's spiritbond is 100%");
+            ImGuiComponents.HelpMarker("穿戴装备的精炼度达到 100% 时，自动精制魔晶石。");
 
         var repair = SelectedList.Repair;
-        if (ImGui.Checkbox("Automatic Repairs", ref repair))
+        if (ImGui.Checkbox("自动修理", ref repair))
         {
             SelectedList.Repair = repair;
             P.Config.Save();
         }
 
-        ImGuiComponents.HelpMarker($"If enabled, Artisan will automatically repair your gear when any piece reaches the configured repair threshold.\n\nCurrent min gear condition is {RepairManager.GetMinEquippedPercent()}% and cost to repair at a vendor is {RepairManager.GetNPCRepairPrice()} gil.\n\nIf unable to repair with Dark Matter, will try for a nearby repair NPC.");
+        ImGuiComponents.HelpMarker($"任意装备耐久达到所设阈值时自动修理。\n\n当前最低装备耐久为 {RepairManager.GetMinEquippedPercent()}%，NPC 修理费用为 {RepairManager.GetNPCRepairPrice()} 金币。\n\n无法使用暗物质自行修理时，会尝试寻找附近的修理 NPC。");
 
         if (SelectedList.Repair)
         {
@@ -1217,7 +1217,7 @@ internal class ListEditor : Window, IDisposable
                 P.Config.Save();
         }
 
-        if (ImGui.Checkbox("Set new items added to list as quick synth", ref SelectedList.AddAsQuickSynth))
+        if (ImGui.Checkbox("新添加的物品默认使用简易制作", ref SelectedList.AddAsQuickSynth))
             P.Config.Save();
 
         ImGui.EndChild();
@@ -1233,7 +1233,7 @@ internal class ListEditor : Window, IDisposable
         ImGui.SameLine();
 
         if (RecipeSelector.Current?.ID > 0)
-            ItemDetailsWindow.Draw("Recipe Options", DrawRecipeSettingsHeader, DrawRecipeSettings);
+            ItemDetailsWindow.Draw("配方选项", DrawRecipeSettingsHeader, DrawRecipeSettings);
     }
 
     private void DrawRecipeSettings()
@@ -1248,7 +1248,7 @@ internal class ListEditor : Window, IDisposable
 
         if (disabled)
             ImGui.BeginDisabled();
-        ImGui.TextWrapped("Adjust Quantity");
+        ImGui.TextWrapped("调整数量");
         ImGuiEx.SetNextItemFullWidth(-30);
         ImGui.InputInt("###AdjustQuantity", ref count);
         if (ImGui.IsItemDeactivatedAfterEdit())
@@ -1293,14 +1293,14 @@ internal class ListEditor : Window, IDisposable
         if (recipe.CanQuickSynth)
         {
             var NQOnly = options.NQOnly;
-            if (ImGui.Checkbox("Quick Synthesis this item", ref NQOnly))
+            if (ImGui.Checkbox("对此物品使用简易制作", ref NQOnly))
             {
                 options.NQOnly = NQOnly;
                 P.Config.Save();
             }
 
             ImGui.SameLine();
-            if (ImGui.Button("Apply To all###QuickSynthAll"))
+            if (ImGui.Button("应用到全部###QuickSynthAll"))
             {
                 foreach (var r in SelectedList.Recipes.Where(n => LuminaSheets.RecipeSheet[n.ID].CanQuickSynth))
                 {
@@ -1308,19 +1308,19 @@ internal class ListEditor : Window, IDisposable
                     { r.ListItemOptions = new(); }
                     r.ListItemOptions.NQOnly = options.NQOnly;
                 }
-                Notify.Success($"Quick Synth applied to all list items.");
+                Notify.Success($"已将简易制作设置应用到列表全部物品。");
                 P.Config.Save();
             }
 
             if (NQOnly && !P.Config.UseConsumablesQuickSynth)
             {
-                if (ImGui.Checkbox("You do not have quick synth consumables enabled. Turn this on?", ref P.Config.UseConsumablesQuickSynth))
+                if (ImGui.Checkbox("尚未启用简易制作时使用消耗品。是否启用？", ref P.Config.UseConsumablesQuickSynth))
                     P.Config.Save();
             }
         }
         else
         {
-            ImGui.TextWrapped("This item cannot be quick synthed.");
+            ImGui.TextWrapped("此物品无法简易制作。");
         }
 
         if (disabled)
@@ -1330,7 +1330,7 @@ internal class ListEditor : Window, IDisposable
         if (matchingRecipes.Count > 1)
         {
             var pre = $"{LuminaSheets.ClassJobSheet[recipe.CraftType.RowId + 8].Abbreviation.ToString()}";
-            ImGui.TextWrapped("Switch crafted job");
+            ImGui.TextWrapped("切换制作职业");
             ImGuiEx.SetNextItemFullWidth(-30);
             if (ImGui.BeginCombo("###SwitchJobCombo", pre))
             {
@@ -1383,7 +1383,7 @@ internal class ListEditor : Window, IDisposable
 
             ImGui.SameLine();
 
-            if (ImGui.Button($"Apply to all###FoodApplyAll"))
+            if (ImGui.Button($"应用到全部###FoodApplyAll"))
             {
                 foreach (var r in SelectedList.Recipes.Distinct())
                 {
@@ -1405,7 +1405,7 @@ internal class ListEditor : Window, IDisposable
 
             ImGui.SameLine();
 
-            if (ImGui.Button($"Apply to all###PotionApplyAll"))
+            if (ImGui.Button($"应用到全部###PotionApplyAll"))
             {
                 foreach (var r in SelectedList.Recipes.Distinct())
                 {
@@ -1427,7 +1427,7 @@ internal class ListEditor : Window, IDisposable
 
             ImGui.SameLine();
 
-            if (ImGui.Button($"Apply to all###ManualApplyAll"))
+            if (ImGui.Button($"应用到全部###ManualApplyAll"))
             {
                 foreach (var r in SelectedList.Recipes.Distinct())
                 {
@@ -1448,7 +1448,7 @@ internal class ListEditor : Window, IDisposable
 
             ImGui.SameLine();
 
-            if (ImGui.Button($"Apply to all###SquadManualApplyAll"))
+            if (ImGui.Button($"应用到全部###SquadManualApplyAll"))
             {
                 foreach (var r in SelectedList.Recipes.Distinct())
                 {
@@ -1472,7 +1472,7 @@ internal class ListEditor : Window, IDisposable
 
         ImGui.SameLine();
 
-        if (ImGui.Button($"Apply to all###SolverOnAll"))
+        if (ImGui.Button($"应用到全部###SolverOnAll"))
         {
             foreach (var r in SelectedList.Recipes.Distinct())
             {
@@ -1495,7 +1495,7 @@ internal class ListEditor : Window, IDisposable
             if (config.CurrentSolverType.Contains("Expert") || config.CurrentSolverType == "" && craft.CraftExpert)
             {
                 ImGui.SameLine();
-                if (ImGui.Button($"Apply to all###ExpertProfileOnAll"))
+                if (ImGui.Button($"应用到全部###ExpertProfileOnAll"))
                 {
                     foreach (var r in SelectedList.Recipes.Distinct())
                     {
@@ -1512,20 +1512,20 @@ internal class ListEditor : Window, IDisposable
 
         RaphaelCache.DrawRaphaelDropdown(craft, false);
 
-        ImGuiEx.TextV("Requirements:");
+        ImGuiEx.TextV("制作要求");
         ImGui.SameLine();
         using var style = ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, new Vector2(0, ImGui.GetStyle().ItemSpacing.Y));
         ImGui.SameLine(137.6f.Scale());
-        ImGui.TextWrapped($"Difficulty: {craft.CraftProgress} | Durability: {craft.CraftDurability} | Quality: {(craft.CraftCollectible ? craft.CraftQualityMin3 : craft.CraftQualityMax)}");
-        ImGuiComponents.HelpMarker($"Shows the crafting requirements: Progress needed to complete the craft, how much Durability the recipe has, and Quality target required to reach the highest Quality level (In case of a Collectible). Use this information to select an appropriate macro, if desired.");
+        ImGui.TextWrapped($"难度 {craft.CraftProgress} | 耐久 {craft.CraftDurability} | 品质 {(craft.CraftCollectible ? craft.CraftQualityMin3 : craft.CraftQualityMax)}");
+        ImGuiComponents.HelpMarker($"显示完成制作所需的进展、配方耐久和目标品质。收藏品会显示达到最高档位所需的品质，可据此选择合适的宏。");
 
-        ImGui.Checkbox($"Assume Max Starting Quality (for simulator)", ref hqSim);
+        ImGui.Checkbox($"假设初始品质已达上限（用于模拟）", ref hqSim);
 
         var solverHint = Simulator.SimulatorResult(recipe, config, craft, out var hintColor, hqSim);
         if (!recipe.IsExpert)
             ImGuiEx.TextWrapped(hintColor, solverHint);
         else
-            ImGuiEx.TextWrapped($"Please run this recipe in the simulator for results.");
+            ImGuiEx.TextWrapped($"请先在模拟器中运行此配方以获取结果。");
     }
 
     private void DrawRecipeSettingsHeader()
@@ -1643,7 +1643,7 @@ internal class RecipeSelector : ItemSelector<ListItem>
         var itemCount = ItemId.Quantity;
         var yield = LuminaSheets.RecipeSheet[ItemId.ID].AmountResult * itemCount;
         var label =
-            $"{idx + 1}. {ItemId.ID.NameOfRecipe()} x{itemCount}{(yield != itemCount ? $" ({yield} total)" : string.Empty)}";
+            $"{idx + 1}. {ItemId.ID.NameOfRecipe()} x{itemCount}{(yield != itemCount ? $"（总计 {yield} 个）" : string.Empty)}";
         maxSize = ImGui.CalcTextSize(label).X > maxSize ? ImGui.CalcTextSize(label).X : maxSize;
 
         if (ItemId.ListItemOptions is null)
@@ -1655,7 +1655,7 @@ internal class RecipeSelector : ItemSelector<ListItem>
         using (var col = ImRaii.PushColor(ImGuiCol.Text, itemCount == 0 || ItemId.ListItemOptions.Skipping ? ImGuiColors.DalamudRed : ImGuiColors.DalamudWhite))
         {
             var res = ImGui.Selectable(label, idx == CurrentIdx);
-            ImGuiEx.Tooltip($"Right click to {(ItemId.ListItemOptions.Skipping ? "enable" : "skip")} this recipe.");
+            ImGuiEx.Tooltip($"右键点击可{(ItemId.ListItemOptions.Skipping ? "启用" : "跳过")}此配方。");
             if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
             {
                 ItemId.ListItemOptions.Skipping = !ItemId.ListItemOptions.Skipping;
@@ -1690,7 +1690,7 @@ internal class ListFolders : ItemSelector<NewCraftingList>
 
     protected override string DeleteButtonTooltip()
     {
-        return "Permanently delete this crafting list.\r\nHold Ctrl + Click.\r\nThis cannot be undone.";
+        return "永久删除此制作列表。\r\n按住 Ctrl 并点击确认。\r\n此操作无法撤销。";
     }
 
     protected override bool Filtered(int idx)
