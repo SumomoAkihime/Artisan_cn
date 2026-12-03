@@ -14,5 +14,5 @@
   "DownloadLinkInstall": "https://raw.githubusercontent.com/SumomoAkihime/dalamud-plugin-repo/master/plugin-repo/plugins/Artisan/latest.zip",
   "DownloadLinkUpdate": "https://raw.githubusercontent.com/SumomoAkihime/dalamud-plugin-repo/master/plugin-repo/plugins/Artisan/latest.zip",
   "DownloadLinkTesting": "https://raw.githubusercontent.com/SumomoAkihime/dalamud-plugin-repo/master/plugin-repo/plugins/Artisan/latest.zip",
-  "ChangeLog": "同步上游 4.0.5.27：完善雇员补货、原生界面按钮与缩放显示，新增工房和军队筹备列表原生按钮，修正登出状态清理。界面汉化由 Sumomo 维护。"
+  "ChangeLog": "发布版本 4.0.5.2701，基于上游 4.0.5.27。完善雇员补货、原生界面按钮与缩放显示，新增工房和军队筹备列表原生按钮，修正登出状态清理。界面汉化由 Sumomo 维护。"
 }
