@@ -885,8 +885,8 @@ namespace Artisan.UI
                 changed |= ImGui.Checkbox($"扩展制作笔记搜索栏", ref P.Config.ReplaceSearch);
                 ImGuiComponents.HelpMarker($"扩展制作笔记搜索栏并即时显示结果。点击结果即可在制作笔记中打开配方。");
 
-                changed |= ImGui.Checkbox("在制作笔记中使用原生批量制作按钮", ref P.Config.UseNativeButtons);
-                ImGuiComponents.HelpMarker("使用游戏原生界面样式显示指定次数制作按钮。");
+                //changed |= ImGui.Checkbox("在制作笔记中使用原生批量制作按钮", ref P.Config.UseNativeButtons);
+                //ImGuiComponents.HelpMarker("使用游戏原生界面样式显示指定次数制作按钮。");
 
                 changed |= ImGui.Checkbox("在制作笔记中显示练级分类完成度", ref P.Config.ShowLevelingRecipeProgress);
                 ImGuiComponents.HelpMarker("显示各练级分类已完成的配方数量，全部完成时显示勾选标记。");
